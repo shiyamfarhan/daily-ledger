@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Ledger</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#f4f5f7;color:#1f2328;text-align:center;padding:20vh 16px 0}a{color:#0969da;font-weight:600}@media(prefers-color-scheme:dark){body{background:#14181f;color:#e6edf3}a{color:#7cb8e8}}</style>
+<script>
+/* Sends a direct link such as /history to the app and keeps the clean address. */
+(function(){
+  var routes=['dashboard','add-expense','history','settings'];
+  var segs=location.pathname.split('/'),idx=-1,base,route='',i;
+  for(i=0;i<segs.length;i++){if(routes.indexOf(segs[i])>-1){idx=i;break}}
+  if(idx>-1){base=segs.slice(0,idx).join('/')+'/';route=segs[idx]}
+  else{
+    try{base=localStorage.getItem('ledger-base')}catch(e){}
+    if(!base)base=(location.hostname.slice(-10)==='.github.io'&&segs.length>2)?'/'+segs[1]+'/':'/';
+  }
+  window.__base=base;
+  if(location.search.indexOf('p=')===-1){location.replace(base+'?p='+route)}
+  else{document.addEventListener('DOMContentLoaded',function(){document.getElementById('m').hidden=false;document.getElementById('h').href=base})}
+})();
+</script>
+</head>
+<body>
+<div id="m" hidden><h2>404</h2><p>Page not found.</p><p><a id="h" href="./">Open Daily Ledger</a></p></div>
+</body>
+</html>

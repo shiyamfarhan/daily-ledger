@@ -2,9 +2,20 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
+<script>
+(function(){
+  var p=new URLSearchParams(location.search).get('p');
+  var base=location.pathname.replace(/(?:index\.html|dashboard|add-expense|history|settings)\/?$/,'');
+  if(base.slice(-1)!=='/')base+='/';
+  window.__BASE=base;
+  try{localStorage.setItem('ledger-base',base)}catch(e){}
+  if(p!==null)history.replaceState(null,'',base+p.replace(/^\/+/,''));
+  document.write('<base href="'+base+'">');
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1f4e79">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -105,6 +116,7 @@ body.has-side{padding-left:64px}body.has-side .side{display:flex}body.has-side .
 .nav[aria-current]{background:var(--primary);color:#fff}
 .side hr{border:0;border-top:1px solid var(--border);margin:8px 0}
 .side .end{margin-top:auto}
+.side .bot{margin-top:auto;display:flex;flex-direction:column;width:100%}
 .side-open .side{width:250px;box-shadow:4px 0 24px rgba(0,0,0,.18)}
 .side-open .nav{justify-content:flex-start;padding:0 12px;text-align:left}.side-open .nav span{display:inline}
 .side-open .who{display:block;padding:6px 12px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
@@ -114,33 +126,55 @@ body.has-side{padding-left:64px}body.has-side .side{display:flex}body.has-side .
 #app[data-v=dash]>[data-view=dash]{display:flex;flex-direction:column;gap:12px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
 @media(max-width:700px){.grid,.two,.filters{grid-template-columns:1fr}.crow{grid-template-columns:90px 1fr auto}}
+/* splash / login / skeleton */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sh{to{background-position:-200% 0}}
+#splash{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;padding:16px}
+.sp-t{font-size:20px;font-weight:700;margin-bottom:18px}
+.spin{width:28px;height:28px;margin:auto;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
+.sp-m{margin:20px auto 0;font-size:13px;color:var(--muted);max-width:300px;line-height:1.7}
+.sp-m .btn{margin-top:10px}
+.err{font-size:13px;font-weight:600;color:var(--danger);background:var(--danger-bg);border:1px solid var(--danger);border-radius:4px;padding:9px 12px}
+.btn.busy{position:relative;color:transparent!important;pointer-events:none}
+.btn.busy:disabled{opacity:1}
+.btn.busy::after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border:2px solid var(--c1);border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+.lg-f{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:6px 16px;grid-column:1/-1}
+.lnk{background:none;border:0;color:var(--link);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;padding:4px 0}.lnk:hover{text-decoration:underline}
+.sk span,.sk b,.sk small{display:block;border-radius:4px;color:transparent;background:linear-gradient(90deg,var(--alt),var(--border),var(--alt));background-size:200% 100%;animation:sh 1.2s linear infinite}
+.sk span{height:12px;width:55%}.sk b{height:24px;width:75%;margin:8px 0}.sk small{height:10px;width:40%}
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-live="polite"><div><div class="sp-t">Daily Ledger</div><div class="spin"></div><div class="sp-m" id="spm" hidden>Taking longer than usual. Check your internet connection.<br>সময় বেশি লাগছে, ইন্টারনেট সংযোগ দেখুন।<br><button type="button" class="btn" onclick="location.reload()">Reload / রিলোড</button></div></div></div>
 <header class="top"><div>Daily Ledger</div></header>
 <aside class="side" aria-label="Daily Ledger">
   <button type="button" class="nav" id="burger" aria-label="Menu"><i class="fas fa-bars"></i><span style="font-weight:700">Daily Ledger</span></button>
   <div class="who"><span id="mail"></span></div><hr>
-  <button type="button" class="nav" data-go="dash" aria-current="page" title="Dashboard"><i class="fas fa-chart-pie"></i><span>Dashboard</span></button>
-  <button type="button" class="nav" data-go="add" title="Add Expense"><i class="fas fa-plus-circle"></i><span>Add Expense</span></button>
-  <button type="button" class="nav" data-go="hist" title="History"><i class="fas fa-list"></i><span>History</span></button>
-  <button type="button" class="nav" data-go="set" title="Settings & Backup"><i class="fas fa-gear"></i><span>Settings &amp; Backup</span></button>
-  <button type="button" class="nav" id="inst" title="Install app" hidden><i class="fas fa-download"></i><span>Install app</span></button>
-  <button type="button" class="nav end" id="out" title="Sign out"><i class="fas fa-right-from-bracket"></i><span>Sign out</span></button>
+  <button type="button" class="nav" data-go="dash" aria-current="page" data-i18n-title="dash" title="Dashboard"><i class="fas fa-chart-pie"></i><span data-i18n="dash">Dashboard</span></button>
+  <button type="button" class="nav" data-go="add" data-i18n-title="add" title="Add Expense"><i class="fas fa-plus-circle"></i><span data-i18n="add">Add Expense</span></button>
+  <button type="button" class="nav" data-go="hist" data-i18n-title="hist" title="History"><i class="fas fa-list"></i><span data-i18n="hist">History</span></button>
+  <button type="button" class="nav" data-go="set" data-i18n-title="set" title="Settings & Backup"><i class="fas fa-gear"></i><span data-i18n="set">Settings &amp; Backup</span></button>
+  <div class="bot">
+    <button type="button" class="nav" id="inst" data-i18n-title="install" title="Install app"><i class="fas fa-download"></i><span data-i18n="install">Install app</span></button>
+    <button type="button" class="nav" id="lang" title="Change language"><i class="fas fa-language"></i><span id="langTxt">বাংলা</span></button>
+    <button type="button" class="nav" id="out" data-i18n-title="signout" title="Sign out"><i class="fas fa-right-from-bracket"></i><span data-i18n="signout">Sign out</span></button>
+  </div>
 </aside>
 <main>
 <div class="note" id="cfgNote" hidden><i class="fas fa-triangle-exclamation"></i> App setup is incomplete. Open the file and fill in the <b>YOUR_…</b> values in <code>firebaseConfig</code>.</div>
-<div id="status" role="status"><i class="fas fa-circle-notch fa-spin" id="sti"></i><span id="stx">Loading…</span></div>
+<div id="status" role="status" hidden><i class="fas fa-circle-notch fa-spin" id="sti"></i><span id="stx">Loading…</span></div>
 
 <form class="panel" id="in" hidden>
-  <div class="ph"><i class="fas fa-lock"></i><span>Sign in</span></div>
+  <div class="ph"><i class="fas fa-lock"></i><span data-i18n="signin">Sign in</span></div>
   <div class="pb grid">
-    <div class="g full"><label for="email">Email</label><input id="email" type="email" required autocomplete="username" autocapitalize="none"></div>
-    <div class="g full"><label for="pass">Password</label><input id="pass" type="password" required minlength="6" autocomplete="current-password"></div>
+    <div class="g full"><label for="email" data-i18n="email">Email</label><input id="email" type="email" inputmode="email" required autocomplete="username" autocapitalize="none"></div>
+    <div class="g full"><label for="pass" data-i18n="password">Password</label><input id="pass" type="password" required minlength="6" autocomplete="current-password"></div>
+    <div class="err full" id="err" role="alert" hidden></div>
     <div class="actions">
-      <button type="button" class="btn" id="forgot">Forgot password</button>
-      <button class="btn" id="signBtn">Sign in</button>
+      <button type="button" class="btn" id="forgot" data-i18n="forgot">Forgot password</button>
+      <button class="btn" id="signBtn" data-i18n="signin">Sign in</button>
     </div>
+    <div class="lg-f"><button type="button" class="lnk" id="inst2" data-i18n="install">Install app</button><button type="button" class="lnk" id="lang2">বাংলা</button></div>
   </div>
 </form>
 
@@ -148,62 +182,62 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
   <!-- Dashboard -->
   <section data-view="dash">
     <div class="cards" id="cards"></div>
-    <div class="panel" id="budgetBox" hidden><div class="ph"><i class="fas fa-wallet"></i>Monthly Budget</div><div class="pb" id="budgetBody"></div></div>
+    <div class="panel" id="budgetBox" hidden><div class="ph"><i class="fas fa-wallet"></i><span data-i18n="budgetHdr">Monthly Budget</span></div><div class="pb" id="budgetBody"></div></div>
     <div class="two">
-      <div class="panel"><div class="ph"><i class="fas fa-chart-column"></i>Last 7 Days</div><div class="pb"><div class="wk" id="wk"></div></div></div>
-      <div class="panel"><div class="ph"><i class="fas fa-tags"></i>This Month by Category</div><div class="pb" id="cats"></div></div>
+      <div class="panel"><div class="ph"><i class="fas fa-chart-column"></i><span data-i18n="last7">Last 7 Days</span></div><div class="pb"><div class="wk" id="wk"></div></div></div>
+      <div class="panel"><div class="ph"><i class="fas fa-tags"></i><span data-i18n="catMonth">This Month by Category</span></div><div class="pb" id="cats"></div></div>
     </div>
-    <div class="panel"><div class="ph"><i class="fas fa-clock-rotate-left"></i>Recent Expenses</div><div class="pb"><div class="tw" style="margin-top:0"><table><thead><tr><th>Date</th><th>Category</th><th>Note</th><th class="n">Amount</th></tr></thead><tbody id="recent"></tbody></table></div></div></div>
+    <div class="panel"><div class="ph"><i class="fas fa-clock-rotate-left"></i><span data-i18n="recent">Recent Expenses</span></div><div class="pb"><div class="tw" style="margin-top:0"><table><thead><tr><th data-i18n="th_date">Date</th><th data-i18n="th_cat">Category</th><th data-i18n="th_note">Note</th><th class="n" data-i18n="th_amount">Amount</th></tr></thead><tbody id="recent"></tbody></table></div></div></div>
   </section>
 
   <!-- Add / Edit -->
   <form class="panel" data-view="add" id="f" autocomplete="off">
     <div class="ph"><i class="fas fa-plus-circle"></i><span id="title">Add New Expense</span></div>
     <div class="pb grid">
-      <div class="g"><label for="date">Date <em>*</em></label><input id="date" type="date" required></div>
-      <div class="g"><label for="amount">Amount (BDT) <em>*</em></label><input id="amount" type="number" inputmode="decimal" min="0.01" step="any" required></div>
-      <div class="g"><label for="category">Category <em>*</em></label><select id="category" required></select></div>
-      <div class="g"><label for="method">Payment Method</label><select id="method"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Card</option><option>Bank</option><option>Other</option></select></div>
-      <div class="g full"><label for="note">Note</label><textarea id="note" rows="2" placeholder="e.g. Lunch, rickshaw fare…"></textarea></div>
-      <div class="actions"><button type="button" class="btn" id="cancel">Cancel</button><button class="btn" id="saveBtn">Save Expense</button></div>
+      <div class="g"><label for="date"><span data-i18n="th_date">Date</span> <em>*</em></label><input id="date" type="date" required></div>
+      <div class="g"><label for="amount"><span data-i18n="lbl_amount">Amount (BDT)</span> <em>*</em></label><input id="amount" type="number" inputmode="decimal" min="0.01" step="any" required></div>
+      <div class="g"><label for="category"><span data-i18n="th_cat">Category</span> <em>*</em></label><select id="category" required></select></div>
+      <div class="g"><label for="method" data-i18n="lbl_method">Payment Method</label><select id="method"><option value="Cash" data-i18n="m_Cash">Cash</option><option value="bKash" data-i18n="m_bKash">bKash</option><option value="Nagad" data-i18n="m_Nagad">Nagad</option><option value="Rocket" data-i18n="m_Rocket">Rocket</option><option value="Card" data-i18n="m_Card">Card</option><option value="Bank" data-i18n="m_Bank">Bank</option><option value="Other" data-i18n="m_Other">Other</option></select></div>
+      <div class="g full"><label for="note" data-i18n="th_note">Note</label><textarea id="note" rows="2" data-i18n-ph="ph_note" placeholder="e.g. Lunch, rickshaw fare…"></textarea></div>
+      <div class="actions"><button type="button" class="btn" id="cancel" data-i18n="cancel">Cancel</button><button class="btn" id="saveBtn">Save Expense</button></div>
     </div>
   </form>
 
   <!-- History -->
   <section class="panel" data-view="hist">
-    <div class="ph"><i class="fas fa-list"></i>Expense History</div>
+    <div class="ph"><i class="fas fa-list"></i><span data-i18n="histHdr">Expense History</span></div>
     <div class="pb">
       <div class="filters">
-        <input id="q" type="search" placeholder="Search note, category or method" aria-label="Search">
-        <input id="fmonth" type="month" aria-label="Month">
-        <select id="fcat" aria-label="Category"></select>
+        <input id="q" type="search" data-i18n-ph="ph_search" placeholder="Search note, category or method" data-i18n-aria="search" aria-label="Search">
+        <input id="fmonth" type="month" data-i18n-aria="month" aria-label="Month">
+        <select id="fcat" data-i18n-aria="th_cat" aria-label="Category"></select>
       </div>
-      <div class="tw"><table><thead><tr id="head"><th data-s="date">Date</th><th data-s="category">Category</th><th data-s="note">Note</th><th data-s="method">Method</th><th data-s="amount" class="n">Amount</th><th>Actions</th></tr></thead><tbody id="list"></tbody><tfoot><tr><td colspan="4">Total (filtered)</td><td class="n" id="ftotal"></td><td></td></tr></tfoot></table></div>
-      <div class="pager"><span id="info"></span><span><button type="button" class="btn" id="prev">Previous</button><span id="pg"></span><button type="button" class="btn" id="next">Next</button></span></div>
+      <div class="tw"><table><thead><tr id="head"><th data-s="date" data-i18n="th_date">Date</th><th data-s="category" data-i18n="th_cat">Category</th><th data-s="note" data-i18n="th_note">Note</th><th data-s="method" data-i18n="th_method">Method</th><th data-s="amount" class="n" data-i18n="th_amount">Amount</th><th data-i18n="th_actions">Actions</th></tr></thead><tbody id="list"></tbody><tfoot><tr><td colspan="4" data-i18n="totalF">Total (filtered)</td><td class="n" id="ftotal"></td><td></td></tr></tfoot></table></div>
+      <div class="pager"><span id="info"></span><span><button type="button" class="btn" id="prev" data-i18n="prev">Previous</button><span id="pg"></span><button type="button" class="btn" id="next" data-i18n="next">Next</button></span></div>
     </div>
   </section>
 
   <!-- Settings & Backup -->
   <section data-view="set" style="display:none">
     <div class="panel" style="margin-bottom:12px">
-      <div class="ph"><i class="fas fa-gear"></i>Settings</div>
+      <div class="ph"><i class="fas fa-gear"></i><span data-i18n="setHdr">Settings</span></div>
       <div class="pb grid">
-        <div class="g"><label for="budget">Monthly Budget (BDT, 0 = off)</label><input id="budget" type="number" inputmode="numeric" min="0" step="1"></div>
-        <div class="g full"><label for="cats_in">Categories (one per line)</label><textarea id="cats_in" rows="8"></textarea></div>
-        <div class="actions"><button type="button" class="btn" id="saveSet">Save Settings</button></div>
+        <div class="g"><label for="budget" data-i18n="budgetLbl">Monthly Budget (BDT, 0 = off)</label><input id="budget" type="number" inputmode="numeric" min="0" step="1"></div>
+        <div class="g full"><label for="cats_in" data-i18n="catsLbl">Categories (one per line)</label><textarea id="cats_in" rows="8"></textarea></div>
+        <div class="actions"><button type="button" class="btn" id="saveSet" data-i18n="saveSet">Save Settings</button></div>
       </div>
     </div>
     <div class="panel">
-      <div class="ph"><i class="fas fa-database"></i>Backup / Restore</div>
+      <div class="ph"><i class="fas fa-database"></i><span data-i18n="bkHdr">Backup / Restore</span></div>
       <div class="pb grid">
-        <div class="g full"><label>Download</label><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="dl"><i class="fas fa-download"></i> Download Backup (JSON)</button><button type="button" class="btn" id="csv"><i class="fas fa-file-csv"></i> Export CSV</button></div></div>
-        <div class="g full"><label for="file">Restore from Backup (merges into existing data)</label><input id="file" type="file" accept=".json,application/json"><div id="preview" style="font-size:13px"></div></div>
+        <div class="g full"><label data-i18n="dlLbl">Download</label><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="dl"><i class="fas fa-download"></i> <span data-i18n="dlBtn">Download Backup (JSON)</span></button><button type="button" class="btn" id="csv"><i class="fas fa-file-csv"></i> <span data-i18n="csvBtn">Export CSV</span></button></div></div>
+        <div class="g full"><label for="file" data-i18n="restoreLbl">Restore from Backup (merges into existing data)</label><input id="file" type="file" accept=".json,application/json"><div id="preview" style="font-size:13px"></div></div>
       </div>
     </div>
   </section>
 </div>
 
-<dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct">Delete Expense</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div></div><div class="mf"><button type="button" class="btn" data-v="no">Cancel</button><button type="button" class="btn dng" data-v="yes">Delete</button></div></dialog>
+<dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct" data-i18n="dlgTitle">Delete Expense</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div></div><div class="mf"><button type="button" class="btn" data-v="no" data-i18n="cancel">Cancel</button><button type="button" class="btn dng" data-v="yes" data-i18n="del">Delete</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
 <footer>© 2026 Daily Ledger<br>Powered by <a href="https://wa.me/8801319362189" target="_blank" rel="noopener" style="font-weight:600;color:var(--link);text-decoration:none">Farhan Tanzid Shiyam</a></footer>
 </main>
@@ -232,15 +266,66 @@ const DEF_CATS=['Food','Transport','Groceries','Bills','Rent','Shopping','Health
 let items=[],settings={categories:DEF_CATS.slice(),budget:0},editId=null,unsub=[],uid=null,db,auth;
 let page=1,sortBy='date',dir=-1,pending=false,fromCache=true,gotFirst=false;
 
+/* ---------- language ---------- */
+let lang='en';try{lang=localStorage.getItem('ledger-lang')==='bn'?'bn':'en'}catch(x){}
+function D(v){v=String(v);return lang==='bn'?v.replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):v}
+const T={
+en:{installHelp:'To install: open this page in Chrome, tap the ⋮ menu, then Install app. On iPhone use Safari: Share, then Add to Home Screen.',loginSub:'Sign in to continue',signin:'Sign in',email:'Email',password:'Password',forgot:'Forgot password',dash:'Dashboard',add:'Add Expense',hist:'History',set:'Settings & Backup',install:'Install app',signout:'Sign out',langTitle:'Change language',
+budgetHdr:'Monthly Budget',last7:'Last 7 Days',catMonth:'This Month by Category',recent:'Recent Expenses',
+th_date:'Date',th_cat:'Category',th_note:'Note',th_method:'Method',th_amount:'Amount',th_actions:'Actions',
+addTitle:'Add New Expense',editTitle:'Edit Expense',lbl_amount:'Amount (BDT)',lbl_method:'Payment Method',ph_note:'e.g. Lunch, rickshaw fare…',
+cancel:'Cancel',save:'Save Expense',update:'Update Expense',histHdr:'Expense History',ph_search:'Search note, category or method',search:'Search',month:'Month',allCats:'All categories',totalF:'Total (filtered)',prev:'Previous',next:'Next',
+info:(a,b,n)=>`Showing ${D(a)} to ${D(b)} of ${D(n)} expenses`,edit:'Edit',del:'Delete',
+setHdr:'Settings',budgetLbl:'Monthly Budget (BDT, 0 = off)',catsLbl:'Categories (one per line)',saveSet:'Save Settings',bkHdr:'Backup / Restore',dlLbl:'Download',dlBtn:'Download Backup (JSON)',csvBtn:'Export CSV',restoreLbl:'Restore from Backup (merges into existing data)',
+dlgTitle:'Delete Expense',delQ1:'Are you sure you want to delete ',delQ2:'? This cannot be undone.',
+today:'Today',thisMonth:'This Month',avg:'Daily Average',allTime:'All Time',budgetLeft:'Budget Left',entries:n=>`${D(n)} entries`,thisMonthS:'this month',of:x=>`of ${x}`,spentOf:(a,b,p)=>`${a} spent of ${b} (${p}%)`,over:x=>`You are over budget by ${x}`,noMonth:'No expenses this month yet.',noneYet:'No expenses yet. Add your first one!',
+loading:'Loading…',needSign:'Sign in to continue.',connecting:'Connecting…',offline:'Offline. Changes are kept on this device and will upload when you are online.',syncing:'Syncing…',connected:'Connected',signing:'Signing in…',
+wrongCred:'Wrong email or password.',badEmail:'Invalid email address.',tooMany:'Too many attempts. Try again later.',noNet:'No internet connection.',failed:'Failed:',enterEmail:'Enter your email first.',resetSent:'If this email is registered, a reset link has been sent.',couldNotSend:'Could not send:',setup:'App setup is incomplete.',couldNotLoad:'Could not load:',
+badAmount:'Enter a valid amount.',chooseDate:'Choose a date.',saveFail:'Save failed:',updated:'Expense updated.',added:'Expense added:',delFail:'Delete failed:',deleted:'Expense deleted.',atLeastCat:'Add at least one category.',setSaved:'Settings saved.',notLoaded:'Data is not loaded yet.',bkDone:'Backup downloaded.',noExport:'No expenses to export.',restored:'Backup restored.',restoreFail:'Restore failed:',invalidBk:'Invalid backup file.',
+found:n=>`Found ${D(n)} expenses.`,confirmRestore:'Confirm Restore',confirmMsg:n=>`Restore ${D(n)} expenses? Entries with the same ID are overwritten; others are kept.`,
+m_Cash:'Cash',m_bKash:'bKash',m_Nagad:'Nagad',m_Rocket:'Rocket',m_Card:'Card',m_Bank:'Bank',m_Other:'Other'},
+bn:{installHelp:'ইন্সটল করতে: এই পেজ Chrome-এ খুলে ⋮ মেনু থেকে Install app চাপুন। iPhone-এ Safari-তে Share → Add to Home Screen চাপুন।',loginSub:'চালিয়ে যেতে লগইন করুন',signin:'লগইন',email:'ইমেইল',password:'পাসওয়ার্ড',forgot:'পাসওয়ার্ড ভুলে গেছেন?',dash:'ড্যাশবোর্ড',add:'খরচ যোগ করুন',hist:'খরচের তালিকা',set:'সেটিংস ও ব্যাকআপ',install:'অ্যাপ ইন্সটল করুন',signout:'লগআউট',langTitle:'ভাষা বদলান',
+budgetHdr:'মাসিক বাজেট',last7:'শেষ ৭ দিন',catMonth:'এই মাসের ক্যাটাগরি অনুযায়ী খরচ',recent:'সাম্প্রতিক খরচ',
+th_date:'তারিখ',th_cat:'ক্যাটাগরি',th_note:'নোট',th_method:'মাধ্যম',th_amount:'পরিমাণ',th_actions:'অ্যাকশন',
+addTitle:'নতুন খরচ যোগ করুন',editTitle:'খরচ সম্পাদনা করুন',lbl_amount:'পরিমাণ (BDT)',lbl_method:'পেমেন্ট মাধ্যম',ph_note:'যেমন: দুপুরের খাবার, রিকশা ভাড়া…',
+cancel:'বাতিল',save:'খরচ সেভ করুন',update:'খরচ আপডেট করুন',histHdr:'খরচের ইতিহাস',ph_search:'নোট, ক্যাটাগরি বা মাধ্যম খুঁজুন',search:'খুঁজুন',month:'মাস',allCats:'সব ক্যাটাগরি',totalF:'মোট (ফিল্টার অনুযায়ী)',prev:'আগের',next:'পরের',
+info:(a,b,n)=>`মোট ${D(n)}টির মধ্যে ${D(a)} থেকে ${D(b)} পর্যন্ত দেখানো হচ্ছে`,edit:'সম্পাদনা',del:'মুছুন',
+setHdr:'সেটিংস',budgetLbl:'মাসিক বাজেট (BDT, ০ = বন্ধ)',catsLbl:'ক্যাটাগরি (প্রতি লাইনে একটি)',saveSet:'সেটিংস সেভ করুন',bkHdr:'ব্যাকআপ / রিস্টোর',dlLbl:'ডাউনলোড',dlBtn:'ব্যাকআপ ডাউনলোড (JSON)',csvBtn:'CSV এক্সপোর্ট',restoreLbl:'ব্যাকআপ থেকে রিস্টোর (বিদ্যমান ডেটার সাথে যুক্ত হবে)',
+dlgTitle:'খরচ মুছুন',delQ1:'আপনি কি নিশ্চিত যে ',delQ2:' মুছে ফেলতে চান? এটা আর ফেরানো যাবে না।',
+today:'আজ',thisMonth:'এই মাস',avg:'দৈনিক গড়',allTime:'সব মিলিয়ে',budgetLeft:'বাজেট বাকি',entries:n=>`${D(n)}টি এন্ট্রি`,thisMonthS:'এই মাসে',of:x=>`${x}-এর মধ্যে`,spentOf:(a,b,p)=>`${b}-এর মধ্যে ${a} খরচ হয়েছে (${p}%)`,over:x=>`বাজেটের চেয়ে ${x} বেশি খরচ হয়েছে`,noMonth:'এই মাসে এখনও কোনো খরচ নেই।',noneYet:'এখনও কোনো খরচ নেই। প্রথমটা যোগ করুন!',
+loading:'লোড হচ্ছে…',needSign:'চালিয়ে যেতে লগইন করুন।',connecting:'সংযোগ হচ্ছে…',offline:'অফলাইন। পরিবর্তনগুলো এই ডিভাইসে জমা থাকবে এবং ইন্টারনেট এলে আপলোড হবে।',syncing:'সিঙ্ক হচ্ছে…',connected:'সংযুক্ত',signing:'লগইন হচ্ছে…',
+wrongCred:'ইমেইল বা পাসওয়ার্ড ভুল।',badEmail:'ইমেইল ঠিকানা সঠিক নয়।',tooMany:'অনেকবার চেষ্টা হয়েছে। পরে আবার চেষ্টা করুন।',noNet:'ইন্টারনেট সংযোগ নেই।',failed:'ব্যর্থ:',enterEmail:'আগে আপনার ইমেইল দিন।',resetSent:'এই ইমেইল নিবন্ধিত থাকলে রিসেট লিংক পাঠানো হয়েছে।',couldNotSend:'পাঠানো যায়নি:',setup:'অ্যাপের সেটআপ সম্পূর্ণ নয়।',couldNotLoad:'লোড করা যায়নি:',
+badAmount:'সঠিক পরিমাণ দিন।',chooseDate:'তারিখ বাছুন।',saveFail:'সেভ ব্যর্থ:',updated:'খরচ আপডেট হয়েছে।',added:'খরচ যোগ হয়েছে:',delFail:'মোছা যায়নি:',deleted:'খরচ মুছে ফেলা হয়েছে।',atLeastCat:'অন্তত একটি ক্যাটাগরি দিন।',setSaved:'সেটিংস সেভ হয়েছে।',notLoaded:'ডেটা এখনও লোড হয়নি।',bkDone:'ব্যাকআপ ডাউনলোড হয়েছে।',noExport:'এক্সপোর্ট করার মতো খরচ নেই।',restored:'ব্যাকআপ রিস্টোর হয়েছে।',restoreFail:'রিস্টোর ব্যর্থ:',invalidBk:'ব্যাকআপ ফাইলটি সঠিক নয়।',
+found:n=>`${D(n)}টি খরচ পাওয়া গেছে।`,confirmRestore:'রিস্টোর নিশ্চিত করুন',confirmMsg:n=>`${D(n)}টি খরচ রিস্টোর করবেন? একই আইডির এন্ট্রি বদলে যাবে, বাকিগুলো থাকবে।`,
+m_Cash:'ক্যাশ',m_bKash:'বিকাশ',m_Nagad:'নগদ',m_Rocket:'রকেট',m_Card:'কার্ড',m_Bank:'ব্যাংক',m_Other:'অন্যান্য',
+c_Food:'খাবার',c_Transport:'যাতায়াত',c_Groceries:'বাজার',c_Bills:'বিল',c_Rent:'ভাড়া',c_Shopping:'কেনাকাটা',c_Health:'স্বাস্থ্য',c_Education:'শিক্ষা',c_Entertainment:'বিনোদন',c_Other:'অন্যান্য'}
+};
+function tx(k,...a){const v=T[lang][k]??T.en[k]??k;return typeof v==='function'?v(...a):v}
+const catLabel=c=>lang==='bn'?(T.bn['c_'+c]||c):c;
+const methLabel=m=>lang==='bn'?(T.bn['m_'+m]||m):m;
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=tx(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>e.placeholder=tx(e.dataset.i18nPh));
+  document.querySelectorAll('[data-i18n-title]').forEach(e=>e.title=tx(e.dataset.i18nTitle));
+  document.querySelectorAll('[data-i18n-aria]').forEach(e=>e.setAttribute('aria-label',tx(e.dataset.i18nAria)));
+  $('langTxt').textContent=lang==='bn'?'English':'বাংলা';$('lang').title=tx('langTitle');$('lang2').textContent=$('langTxt').textContent;
+  $('title').textContent=tx(editId!==null?'editTitle':'addTitle');
+  $('saveBtn').textContent=tx(editId!==null?'update':'save');
+  document.title=tx($('app').dataset.v||'dash')+' | Daily Ledger';
+}
+
 /* ---------- helpers ---------- */
 const p2=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const todayS=()=>ymd(new Date());
-const fm=n=>(n<0?'-':'')+'BDT '+(Math.round(Math.abs(+n||0)*100)/100).toLocaleString('en-US');
+const fm=n=>(n<0?'-':'')+'BDT '+D((Math.round(Math.abs(+n||0)*100)/100).toLocaleString('en-US'));
 const sum=a=>a.reduce((s,x)=>s+(+x.amount||0),0);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function toast(t,type='info',ms=4000){const d=el('div',type,t);d.onclick=()=>d.remove();$('toasts').append(d);setTimeout(()=>d.remove(),ms)}
+function hideSplash(){const x=$('splash');if(x)x.hidden=true}
 function say(t,mode){
+  if(!uid){const e=$('err');e.textContent=mode==='bad'?t:'';e.hidden=mode!=='bad';if(mode==='ok')toast(t,'success');return}
   const s=$('status');s.className=mode||'';$('stx').textContent=t;
   $('sti').className=mode==='ok'?'fas fa-cloud-check fa-fw':mode==='bad'?'fas fa-triangle-exclamation fa-fw':'fas fa-circle-notch fa-spin fa-fw';
   if(mode==='ok')$('sti').className='fas fa-circle-check fa-fw';
@@ -249,10 +334,10 @@ function say(t,mode){
 }
 function netStatus(){
   if(!uid)return;
-  if(!navigator.onLine)say('Offline. Changes are kept on this device and will upload when you are online.','bad');
-  else if(!gotFirst)say('Connecting to server…');
-  else if(pending)say('Syncing…');
-  else say(fromCache?'Connected (waiting for latest server data…)':'Connected to server','ok');
+  if(!navigator.onLine)say(tx('offline'),'bad');
+  else if(!gotFirst)say(tx('connecting'));
+  else if(pending)say(tx('syncing'));
+  else say(tx('connected'),'ok');
 }
 addEventListener('online',netStatus);addEventListener('offline',netStatus);
 const sorted=()=>[...items].sort((a,b)=>b.date.localeCompare(a.date)||(b.createdMs||0)-(a.createdMs||0));
@@ -262,7 +347,7 @@ if(configured){
   const app=initializeApp(firebaseConfig);
   auth=getAuth(app);
   db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
-}else{say('App setup is incomplete.','bad');$('in').hidden=false}
+}else{hideSplash();say(tx('setup'),'bad');$('in').hidden=false}
 
 const col=()=>collection(db,'users',uid,'expenses');
 const setRef=()=>doc(db,'users',uid,'meta','settings');
@@ -270,34 +355,36 @@ const setRef=()=>doc(db,'users',uid,'meta','settings');
 /* ---------- auth ---------- */
 $('in').onsubmit=async e=>{
   e.preventDefault();if(!configured)return;
-  $('signBtn').disabled=true;say('Signing in…');
+  $('signBtn').disabled=true;$('signBtn').classList.add('busy');say('');
   try{
     await signInWithEmailAndPassword(auth,$('email').value.trim(),$('pass').value);$('pass').value='';
   }catch(x){
-    const m={'auth/invalid-credential':'Wrong email or password.','auth/invalid-email':'Invalid email address.','auth/too-many-requests':'Too many attempts. Try again later.','auth/network-request-failed':'No internet connection.'};
-    say(m[x.code]||('Failed: '+x.code),'bad');
+    const m={'auth/invalid-credential':tx('wrongCred'),'auth/invalid-email':tx('badEmail'),'auth/too-many-requests':tx('tooMany'),'auth/network-request-failed':tx('noNet')};
+    say(m[x.code]||(tx('failed')+' '+x.code),'bad');
   }
-  $('signBtn').disabled=false;
+  $('signBtn').disabled=false;$('signBtn').classList.remove('busy');
 };
 $('forgot').onclick=async()=>{
-  const em=$('email').value.trim();if(!em)return say('Enter your email first.','bad');
-  try{await sendPasswordResetEmail(auth,em);say('If this email is registered, a reset link has been sent.','ok')}catch(x){say('Could not send: '+x.code,'bad')}
+  const em=$('email').value.trim();if(!em)return say(tx('enterEmail'),'bad');
+  try{await sendPasswordResetEmail(auth,em);say(tx('resetSent'),'ok')}catch(x){say(tx('couldNotSend')+' '+x.code,'bad')}
 };
 $('out').onclick=()=>signOut(auth);
 
 if(configured)onAuthStateChanged(auth,u=>{
+  hideSplash();
   unsub.forEach(f=>f());unsub=[];items=[];gotFirst=false;pending=false;fromCache=true;
   uid=u?u.uid:null;
   $('app').hidden=!u;$('in').hidden=!!u;
   document.body.classList.toggle('has-side',!!u);
   $('mail').textContent=u?u.email:'';
-  if(!u){say('Sign in to continue.');return}
-  say('Connecting to server…');
+  if(!u){$('status').hidden=true;say(tx('needSign'));return}
+  say(tx('connecting'));
+  renderAll();
   unsub.push(onSnapshot(col(),{includeMetadataChanges:true},s=>{
     items=s.docs.map(d=>{const x=d.data();return {id:d.id,date:x.date||'',amount:+x.amount||0,category:x.category||'Other',method:x.method||'',note:x.note||'',createdMs:x.createdMs||0}});
     pending=s.metadata.hasPendingWrites;fromCache=s.metadata.fromCache;gotFirst=true;
     netStatus();renderAll();
-  },e=>say('Could not load: '+e.message,'bad')));
+  },e=>say(tx('couldNotLoad')+' '+e.message,'bad')));
   unsub.push(onSnapshot(setRef(),s=>{
     const d=s.data()||{};
     settings={categories:Array.isArray(d.categories)&&d.categories.length?d.categories:DEF_CATS.slice(),budget:+d.budget||0};
@@ -310,54 +397,58 @@ if(configured)onAuthStateChanged(auth,u=>{
 const wide=matchMedia('(min-width:900px)');
 document.body.classList.toggle('side-open',wide.matches);
 $('burger').onclick=()=>document.body.classList.toggle('side-open');
-const VIEWS={dash:'Dashboard',add:'Add Expense',hist:'History',set:'Settings & Backup'};
+const VIEWS={dash:1,add:1,hist:1,set:1};
 function show(v){
   if(!VIEWS[v])v='dash';
   if(v!=='add'&&editId!==null)resetForm();
-  $('app').dataset.v=v;document.title=VIEWS[v]+' | Daily Ledger';
+  $('app').dataset.v=v;document.title=tx(v)+' | Daily Ledger';
   document.querySelectorAll('[data-go]').forEach(x=>x.toggleAttribute('aria-current',x.dataset.go===v));
   document.querySelectorAll('#app>section[data-view],#app>form[data-view]').forEach(s=>s.style.display='');
   scrollTo(0,0);
 }
-function go(v){if(location.hash!=='#/'+v)location.hash='#/'+v;else show(v)}
-function fromHash(){show(location.hash.replace(/^#\/?/,'')||'dash')}
-addEventListener('hashchange',fromHash);
+const BASE=window.__BASE||'/';
+const PATHS={dash:'dashboard',add:'add-expense',hist:'history',set:'settings'};
+const ROUTE_OF=Object.fromEntries(Object.entries(PATHS).map(([k,v])=>[v,k]));
+function routeNow(){const p=location.pathname.slice(BASE.length).replace(/\/+$/,'');return ROUTE_OF[p]||'dash'}
+function go(v){if(!PATHS[v])v='dash';const u=BASE+PATHS[v];if(location.pathname!==u)history.pushState(null,'',u);show(v)}
+function fromHash(){const v=routeNow(),u=BASE+PATHS[v];if(location.pathname!==u)history.replaceState(null,'',u);show(v)}
+addEventListener('popstate',()=>{if(uid)show(routeNow())});
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{go(b.dataset.go);if(!wide.matches)document.body.classList.remove('side-open')});
 
 /* ---------- form ---------- */
 function fillCats(){
   const cats=settings.categories,sel=$('category'),cur=sel.value;
-  sel.replaceChildren(...cats.map(c=>{const o=el('option',null,c);o.value=c;return o}));
+  sel.replaceChildren(...cats.map(c=>{const o=el('option',null,catLabel(c));o.value=c;return o}));
   if(cur&&cats.includes(cur))sel.value=cur;
   const f=$('fcat'),fc=f.value;
-  const all=el('option',null,'All categories');all.value='';
+  const all=el('option',null,tx('allCats'));all.value='';
   const used=[...new Set(items.map(x=>x.category).concat(cats))];
-  f.replaceChildren(all,...used.map(c=>{const o=el('option',null,c);o.value=c;return o}));
+  f.replaceChildren(all,...used.map(c=>{const o=el('option',null,catLabel(c));o.value=c;return o}));
   f.value=used.includes(fc)?fc:'';
 }
 function resetForm(){
-  editId=null;$('f').reset();$('date').value=todayS();$('title').textContent='Add New Expense';$('saveBtn').textContent='Save Expense';
+  editId=null;$('f').reset();$('date').value=todayS();$('title').textContent=tx('addTitle');$('saveBtn').textContent=tx('save');
 }
 $('date').value=todayS();$('fmonth').value=todayS().slice(0,7);
 $('cancel').onclick=()=>{const was=editId!==null;resetForm();go(was?'hist':'dash')};
 $('f').onsubmit=e=>{
   e.preventDefault();
   const amount=Math.round((parseFloat($('amount').value)||0)*100)/100;
-  if(!(amount>0))return toast('Enter a valid amount.','error');
+  if(!(amount>0))return toast(tx('badAmount'),'error');
   const data={date:$('date').value,amount,category:$('category').value,method:$('method').value,note:$('note').value.trim(),updatedAt:serverTimestamp()};
-  if(!data.date)return toast('Choose a date.','error');
+  if(!data.date)return toast(tx('chooseDate'),'error');
   const isEdit=editId!==null,id=editId||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   if(!isEdit){data.createdMs=Date.now();data.createdAt=serverTimestamp()}
   /* offline-safe: the write is stored locally at once and uploads when the connection is back */
-  setDoc(doc(db,'users',uid,'expenses',id),data,{merge:true}).catch(x=>toast('Save failed: '+x.message,'error'));
-  toast(isEdit?'Expense updated.':'Expense added: '+fm(amount),'success');
+  setDoc(doc(db,'users',uid,'expenses',id),data,{merge:true}).catch(x=>toast(tx('saveFail')+' '+x.message,'error'));
+  toast(isEdit?tx('updated'):tx('added')+' '+fm(amount),'success');
   const keepDate=$('date').value;resetForm();
   if(isEdit)go('hist');else{$('date').value=keepDate;$('amount').focus()}
 };
 function edit(x){
   editId=x.id;$('date').value=x.date;$('amount').value=x.amount;$('category').value=x.category;$('method').value=x.method||'Cash';$('note').value=x.note;
   if(![...$('category').options].some(o=>o.value===x.category)){const o=el('option',null,x.category);o.value=x.category;$('category').append(o);$('category').value=x.category}
-  $('title').textContent='Edit Expense';$('saveBtn').textContent='Update Expense';go('add');
+  $('title').textContent=tx('editTitle');$('saveBtn').textContent=tx('update');go('add');
 }
 
 /* ---------- delete ---------- */
@@ -365,51 +456,55 @@ let cdDown=null;const cd=$('cdlg');
 cd.addEventListener('pointerdown',e=>{cdDown=e.target});
 cd.addEventListener('click',e=>{const b=e.target.closest('button');if(b)cd.close(b.dataset.v);else if(e.target===cd&&cdDown===cd)cd.close('no')});
 async function del(x){
-  const nm=el('strong',null,fm(x.amount)+' · '+x.category+' · '+x.date);
-  $('cmsg').replaceChildren('Are you sure you want to delete ',nm,'? This cannot be undone.');
+  const nm=el('strong',null,fm(x.amount)+' · '+catLabel(x.category)+' · '+D(x.date));
+  $('cmsg').replaceChildren(tx('delQ1'),nm,tx('delQ2'));
   cd.returnValue='';
   const ok=await new Promise(r=>{cd.addEventListener('close',()=>r(cd.returnValue==='yes'),{once:true});cd.showModal()});
   if(!ok)return;
-  deleteDoc(doc(db,'users',uid,'expenses',x.id)).catch(e=>toast('Delete failed: '+e.message,'error'));
-  toast('Expense deleted.','success');
+  deleteDoc(doc(db,'users',uid,'expenses',x.id)).catch(e=>toast(tx('delFail')+' '+e.message,'error'));
+  toast(tx('deleted'),'success');
 }
 
 /* ---------- render ---------- */
 function renderAll(){fillCats();dash();hist()}
 function dash(){
+  if(!gotFirst){
+    $('cards').replaceChildren(...[0,1,2,3].map(()=>{const d=el('div','card sk');d.append(el('span'),el('b'),el('small'));return d}));
+    $('budgetBox').hidden=true;['wk','cats','recent'].forEach(i=>$(i).replaceChildren());return;
+  }
   const t=todayS(),m=t.slice(0,7),now=new Date();
   const mi=items.filter(x=>x.date.startsWith(m)),ti=items.filter(x=>x.date===t);
   const mt=sum(mi),days=now.getDate();
-  const cards=[['Today',fm(sum(ti)),ti.length+' entries'],['This Month',fm(mt),mi.length+' entries'],['Daily Average',fm(mt/days),'this month'],['All Time',fm(sum(items)),items.length+' entries']];
+  const cards=[[tx('today'),fm(sum(ti)),tx('entries',ti.length)],[tx('thisMonth'),fm(mt),tx('entries',mi.length)],[tx('avg'),fm(mt/days),tx('thisMonthS')],[tx('allTime'),fm(sum(items)),tx('entries',items.length)]];
   const bud=settings.budget;
-  if(bud>0)cards.splice(2,0,['Budget Left',fm(bud-mt),'of '+fm(bud)]);
+  if(bud>0)cards.splice(2,0,[tx('budgetLeft'),fm(bud-mt),tx('of',fm(bud))]);
   $('cards').replaceChildren(...cards.map(([a,b,c])=>{const d=el('div','card');d.append(el('span',null,a),el('b',null,b),el('small',null,c));return d}));
   /* budget */
   $('budgetBox').hidden=!(bud>0);
   if(bud>0){
     const pct=Math.min(100,mt/bud*100),box=$('budgetBody');
     const tr=el('div','track'+(mt>bud?' over':'')),i=el('i');i.style.width=pct+'%';tr.append(i);
-    box.replaceChildren(el('div',null,`${fm(mt)} spent of ${fm(bud)} (${Math.round(mt/bud*100)}%)`),tr);
+    box.replaceChildren(el('div',null,tx('spentOf',fm(mt),fm(bud),D(Math.round(mt/bud*100)))),tr);
     box.firstChild.style.cssText='font-size:13px;font-weight:600;margin-bottom:6px';
-    if(mt>bud)box.append(Object.assign(el('div',null,'You are over budget by '+fm(mt-bud)),{style:'color:var(--danger);font-size:13px;font-weight:600;margin-top:6px'}));
+    if(mt>bud)box.append(Object.assign(el('div',null,tx('over',fm(mt-bud))),{style:'color:var(--danger);font-size:13px;font-weight:600;margin-top:6px'}));
   }
   /* last 7 days */
   const ds=[];for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);ds.push(d)}
   const vals=ds.map(d=>sum(items.filter(x=>x.date===ymd(d)))),mx=Math.max(1,...vals);
   $('wk').replaceChildren(...ds.map((d,k)=>{
     const c=el('div'),b=el('div','b');b.style.height=Math.max(2,vals[k]/mx*100*0.7)+'%';
-    c.append(el('div','t',vals[k]?Math.round(vals[k]).toLocaleString('en-US'):''),b,el('div',null,d.toLocaleDateString('en-GB',{weekday:'short'})));return c;
+    c.append(el('div','t',vals[k]?D(Math.round(vals[k]).toLocaleString('en-US')):''),b,el('div',null,d.toLocaleDateString(lang==='bn'?'bn-BD':'en-GB',{weekday:'short'})));return c;
   }));
   /* categories */
   const g={};mi.forEach(x=>g[x.category]=(g[x.category]||0)+x.amount);
   const rows=Object.entries(g).sort((a,b)=>b[1]-a[1]);
   $('cats').replaceChildren(...(rows.length?rows.map(([n,v])=>{
     const r=el('div','crow'),tr=el('div','track'),i=el('i');i.style.width=(v/rows[0][1]*100)+'%';tr.append(i);
-    r.append(el('div','n',n),tr,el('div','v',fm(v)));return r;
-  }):[el('div','empty','No expenses this month yet.')]));
+    r.append(el('div','n',catLabel(n)),tr,el('div','v',fm(v)));return r;
+  }):[el('div','empty',tx('noMonth'))]));
   /* recent */
   const rc=sorted().slice(0,6);
-  $('recent').replaceChildren(...(rc.length?rc.map(x=>{const tr=el('tr');[x.date,x.category,x.note].forEach(v=>tr.insertCell().textContent=v);const c=tr.insertCell();c.className='n';c.textContent=fm(x.amount);return tr}):(()=>{const tr=el('tr'),c=tr.insertCell();c.colSpan=4;c.className='empty';c.textContent='No expenses yet. Add your first one!';return [tr]})()));
+  $('recent').replaceChildren(...(rc.length?rc.map(x=>{const tr=el('tr');[D(x.date),catLabel(x.category),x.note].forEach(v=>tr.insertCell().textContent=v);const c=tr.insertCell();c.className='n';c.textContent=fm(x.amount);return tr}):(()=>{const tr=el('tr'),c=tr.insertCell();c.colSpan=4;c.className='empty';c.textContent=tx('noneYet');return [tr]})()));
 }
 function hist(){
   const q=$('q').value.trim().toLowerCase(),mo=$('fmonth').value,cat=$('fcat').value;
@@ -419,19 +514,19 @@ function hist(){
   const start=(page-1)*30,shown=hit.slice(start,start+30);
   $('list').replaceChildren(...shown.map(x=>{
     const tr=el('tr');
-    [x.date,x.category,x.note,x.method].forEach(v=>tr.insertCell().textContent=v);
+    [D(x.date),catLabel(x.category),x.note,methLabel(x.method)].forEach(v=>tr.insertCell().textContent=v);
     const a=tr.insertCell();a.className='n';a.textContent=fm(x.amount);
     const act=el('div','acts');
     const mk=(cls,label,svg,fn)=>{const b=el('button','sb '+cls);b.type='button';b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+svg+'</svg>'+label;b.onclick=fn;return b};
     act.append(
-      mk('','Edit','<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',()=>edit(x)),
-      mk('del','Delete','<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',()=>del(x))
+      mk('',tx('edit'),'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',()=>edit(x)),
+      mk('del',tx('del'),'<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',()=>del(x))
     );
     tr.insertCell().append(act);return tr;
   }));
   $('ftotal').textContent=fm(sum(hit));
-  $('info').textContent=`Showing ${hit.length?start+1:0} to ${start+shown.length} of ${hit.length} expenses`;
-  $('pg').textContent=page+' / '+pages;$('prev').disabled=page<=1;$('next').disabled=page>=pages;
+  $('info').textContent=tx('info',hit.length?start+1:0,start+shown.length,hit.length);
+  $('pg').textContent=D(page+' / '+pages);$('prev').disabled=page<=1;$('next').disabled=page>=pages;
   [...$('head').cells].forEach(h=>{if(h.dataset.s)h.textContent=h.textContent.replace(/ [▲▼]$/,'')+(h.dataset.s===sortBy?(dir>0?' ▲':' ▼'):'')});
 }
 $('prev').onclick=()=>{page--;hist()};$('next').onclick=()=>{page++;hist()};
@@ -445,10 +540,10 @@ function fillSettings(){
 }
 $('saveSet').onclick=()=>{
   const cats=[...new Set($('cats_in').value.split('\n').map(s=>s.trim()).filter(Boolean))];
-  if(!cats.length)return toast('Add at least one category.','error');
+  if(!cats.length)return toast(tx('atLeastCat'),'error');
   const budget=Math.max(0,parseInt($('budget').value,10)||0);
-  setDoc(setRef(),{categories:cats,budget,updatedAt:serverTimestamp()},{merge:true}).catch(e=>toast('Save failed: '+e.message,'error'));
-  toast('Settings saved.','success');
+  setDoc(setRef(),{categories:cats,budget,updatedAt:serverTimestamp()},{merge:true}).catch(e=>toast(tx('saveFail')+' '+e.message,'error'));
+  toast(tx('setSaved'),'success');
 };
 
 /* ---------- backup / restore ---------- */
@@ -457,12 +552,12 @@ function dlFile(text,name,type){
 }
 const stampName=()=>new Date().toISOString().slice(0,10);
 $('dl').onclick=()=>{
-  if(!gotFirst)return toast('Data is not loaded yet.','warning');
+  if(!gotFirst)return toast(tx('notLoaded'),'warning');
   dlFile(JSON.stringify(items.map(({id,date,amount,category,method,note,createdMs})=>({id,date,amount,category,method,note,createdMs})),null,2),'Expenses_Backup_'+stampName()+'.json','application/json');
-  toast('Backup downloaded.','success');
+  toast(tx('bkDone'),'success');
 };
 $('csv').onclick=()=>{
-  if(!items.length)return toast('No expenses to export.','warning');
+  if(!items.length)return toast(tx('noExport'),'warning');
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const lines=['Date,Category,Method,Amount,Note',...sorted().map(x=>[x.date,x.category,x.method,x.amount,x.note].map(q).join(','))];
   dlFile('\ufeff'+lines.join('\r\n'),'Expenses_'+stampName()+'.csv','text/csv;charset=utf-8');
@@ -471,11 +566,11 @@ $('file').onchange=async e=>{
   const box=$('preview'),f=e.target.files[0];box.replaceChildren();if(!f)return;
   let data;
   try{data=JSON.parse(await f.text());if(!Array.isArray(data)||!data.length||!data.every(x=>x&&x.id&&x.date&&x.amount>0))throw 0}
-  catch(x){box.textContent='Invalid backup file.';return}
-  const b=el('button','btn','Confirm Restore');b.type='button';b.style.marginLeft='8px';
-  box.append(`Found ${data.length} expenses.`,b);
+  catch(x){box.textContent=tx('invalidBk');return}
+  const b=el('button','btn',tx('confirmRestore'));b.type='button';b.style.marginLeft='8px';
+  box.append(tx('found',data.length),b);
   b.onclick=async()=>{
-    if(!confirm(`Restore ${data.length} expenses? Entries with the same ID are overwritten; others are kept.`))return;
+    if(!confirm(tx('confirmMsg',data.length)))return;
     b.disabled=true;
     try{
       for(let i=0;i<data.length;i+=400){
@@ -483,20 +578,35 @@ $('file').onchange=async e=>{
         data.slice(i,i+400).forEach(x=>w.set(doc(db,'users',uid,'expenses',String(x.id)),{date:String(x.date),amount:+x.amount,category:x.category||'Other',method:x.method||'',note:x.note||'',createdMs:+x.createdMs||Date.now(),updatedAt:serverTimestamp()},{merge:true}));
         await w.commit();
       }
-      box.replaceChildren();$('file').value='';toast('Backup restored.','success');
-    }catch(x){b.disabled=false;toast('Restore failed: '+x.message,'error')}
+      box.replaceChildren();$('file').value='';toast(tx('restored'),'success');
+    }catch(x){b.disabled=false;toast(tx('restoreFail')+' '+x.message,'error')}
   };
 };
 
 if(!configured)document.body.classList.remove('has-side');
 
+/* ---------- language toggle ---------- */
+$('lang').onclick=$('lang2').onclick=()=>{
+  lang=lang==='bn'?'en':'bn';
+  try{localStorage.setItem('ledger-lang',lang)}catch(x){}
+  applyLang();renderAll();if(uid)netStatus();
+};
+applyLang();
+
 /* ---------- install prompt ---------- */
 let dp=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').hidden=false});
-$('inst').onclick=async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(x){}dp=null;$('inst').hidden=true};
-addEventListener('appinstalled',()=>{dp=null;$('inst').hidden=true});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const instBtns=[$('inst'),$('inst2')];
+instBtns.forEach(b=>b.hidden=standalone);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
+instBtns.forEach(b=>b.onclick=async()=>{
+  if(!dp){toast(tx('installHelp'),'info',10000);return}
+  dp.prompt();try{await dp.userChoice}catch(x){}dp=null;
+});
+addEventListener('appinstalled',()=>{dp=null;instBtns.forEach(b=>b.hidden=true)});
 </script>
 <script>
+setTimeout(()=>{const x=document.getElementById('splash');if(x&&!x.hidden)document.getElementById('spm').hidden=false},8000);
 if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 </script>
 </body>

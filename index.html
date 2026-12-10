@@ -125,13 +125,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
 <div id="status" role="status"><i class="fas fa-circle-notch fa-spin" id="sti"></i><span id="stx">Loading…</span></div>
 
 <form class="panel" id="in" hidden>
-  <div class="ph"><i class="fas fa-lock"></i><span id="inTitle">Sign in</span></div>
+  <div class="ph"><i class="fas fa-lock"></i><span>Sign in</span></div>
   <div class="pb grid">
     <div class="g full"><label for="email">Email</label><input id="email" type="email" required autocomplete="username" autocapitalize="none"></div>
     <div class="g full"><label for="pass">Password</label><input id="pass" type="password" required minlength="6" autocomplete="current-password"></div>
     <div class="actions">
       <button type="button" class="btn" id="forgot">Forgot password</button>
-      <button type="button" class="btn" id="toggleMode">Create account</button>
       <button class="btn" id="signBtn">Sign in</button>
     </div>
   </div>
@@ -203,7 +202,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {getAuth,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,setDoc,deleteDoc,writeBatch,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 /* ========= 1) PUT YOUR FIREBASE CONFIG HERE ========= */
@@ -222,7 +221,7 @@ const configured=!Object.values(firebaseConfig).some(v=>String(v).startsWith('YO
 $('cfgNote').hidden=configured;
 
 const DEF_CATS=['Food','Transport','Groceries','Bills','Rent','Shopping','Health','Education','Entertainment','Other'];
-let items=[],settings={categories:DEF_CATS.slice(),budget:0},editId=null,unsub=[],uid=null,db,auth,signup=false;
+let items=[],settings={categories:DEF_CATS.slice(),budget:0},editId=null,unsub=[],uid=null,db,auth;
 let page=1,sortBy='date',dir=-1,pending=false,fromCache=true,gotFirst=false;
 
 /* ---------- helpers ---------- */
@@ -261,21 +260,13 @@ const col=()=>collection(db,'users',uid,'expenses');
 const setRef=()=>doc(db,'users',uid,'meta','settings');
 
 /* ---------- auth ---------- */
-$('toggleMode').onclick=()=>{
-  signup=!signup;
-  $('inTitle').textContent=signup?'Create account':'Sign in';
-  $('signBtn').textContent=signup?'Create account':'Sign in';
-  $('toggleMode').textContent=signup?'Back to sign in':'Create account';
-  $('pass').autocomplete=signup?'new-password':'current-password';
-};
 $('in').onsubmit=async e=>{
   e.preventDefault();if(!configured)return;
-  $('signBtn').disabled=true;say(signup?'Creating account…':'Signing in…');
+  $('signBtn').disabled=true;say('Signing in…');
   try{
-    const fn=signup?createUserWithEmailAndPassword:signInWithEmailAndPassword;
-    await fn(auth,$('email').value.trim(),$('pass').value);$('pass').value='';
+    await signInWithEmailAndPassword(auth,$('email').value.trim(),$('pass').value);$('pass').value='';
   }catch(x){
-    const m={'auth/invalid-credential':'Wrong email or password.','auth/email-already-in-use':'This email is already registered.','auth/weak-password':'Password must be at least 6 characters.','auth/invalid-email':'Invalid email address.','auth/network-request-failed':'No internet connection.'};
+    const m={'auth/invalid-credential':'Wrong email or password.','auth/invalid-email':'Invalid email address.','auth/too-many-requests':'Too many attempts. Try again later.','auth/network-request-failed':'No internet connection.'};
     say(m[x.code]||('Failed: '+x.code),'bad');
   }
   $('signBtn').disabled=false;

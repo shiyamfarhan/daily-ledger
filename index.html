@@ -103,9 +103,9 @@ td .sb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;s
 /* dialog */
 dialog{margin:auto;padding:0;border:0;background:transparent;color:var(--text);width:min(520px,94vw)}
 dialog::backdrop{background:rgba(15,23,42,.25)}
-#cdlg{width:min(480px,calc(100vw - 16px));border:1px solid var(--border);border-radius:12px;background:var(--panel);box-shadow:0 8px 28px rgba(0,0,0,.16);opacity:0;transform:translateY(6px);transition:transform .18s var(--sm-ease),opacity .16s ease,display .18s allow-discrete,overlay .18s allow-discrete}
-#cdlg[open]{opacity:1;transform:none}
-@starting-style{#cdlg[open]{opacity:0;transform:translateY(6px)}}
+#cdlg,#wdlg{width:min(480px,calc(100vw - 16px));border:1px solid var(--border);border-radius:12px;background:var(--panel);box-shadow:0 8px 28px rgba(0,0,0,.16);opacity:0;transform:translateY(6px);transition:transform .18s var(--sm-ease),opacity .16s ease,display .18s allow-discrete,overlay .18s allow-discrete}
+#cdlg[open],#wdlg[open]{opacity:1;transform:none}
+@starting-style{#cdlg[open],#wdlg[open]{opacity:0;transform:translateY(6px)}}
 .mh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--primary);color:#fff;font-size:14px;font-weight:700;border-bottom:3px solid var(--gold)}
 .mx{width:30px;height:30px;border:0;border-radius:4px;background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer}
 .mb{padding:20px;font-size:14px}
@@ -266,8 +266,17 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
         <div class="g full"><label for="file" data-i18n="restoreLbl">Restore from Backup (merges into existing data)</label><input id="file" type="file" accept=".json,application/json"><div id="preview" style="font-size:13px"></div></div>
       </div>
     </div>
+    <div class="panel" style="margin-top:12px;border-color:var(--danger)">
+      <div class="ph" style="color:var(--danger)"><i class="fas fa-triangle-exclamation"></i><span data-i18n="wipeHdr">Danger Zone</span></div>
+      <div class="pb">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px" data-i18n="wipeInfo">Permanently deletes every expense and balance entry from the server and this device, so you can start fresh. Categories and budget settings are kept.</p>
+        <button type="button" class="btn dng" id="wipe"><i class="fas fa-trash"></i> <span data-i18n="wipeBtn">Clear All Data</span></button>
+      </div>
+    </div>
   </section>
 </div>
+
+<dialog id="wdlg" aria-labelledby="wt"><div class="mh"><span id="wt" data-i18n="wipeTitle">Clear All Data</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="wmsg"></div><label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-weight:500"><input type="checkbox" id="wbk" checked style="width:auto;min-height:0"> <span data-i18n="wipeBk">Download a backup first (recommended)</span></label><div class="g" style="margin-top:12px"><label for="wtype" data-i18n="wipeType">Type DELETE to confirm</label><input id="wtype" autocomplete="off" autocapitalize="characters" spellcheck="false"></div></div><div class="mf"><button type="button" class="btn" data-v="no" data-i18n="cancel">Cancel</button><button type="button" class="btn dng" id="wgo" data-v="yes" disabled data-i18n="wipeGo">Delete Everything</button></div></dialog>
 
 <dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct" data-i18n="dlgTitle">Delete Expense</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div></div><div class="mf"><button type="button" class="btn" data-v="no" data-i18n="cancel">Cancel</button><button type="button" class="btn dng" data-v="yes" data-i18n="del">Delete</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
@@ -303,7 +312,7 @@ let lang='en';try{lang=localStorage.getItem('ledger-lang')==='bn'?'bn':'en'}catc
 function D(v){v=String(v);return lang==='bn'?v.replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):v}
 let fEdit=null;
 const T={
-en:{fund:'Add Balance',fundTitle:'Add Balance',fundEditTitle:'Edit Balance',fundSave:'Save Balance',fundUpdate:'Update Balance',fundHist:'Balance History',ph_fnote:'e.g. Sent from home, weekly allowance',balance:'Balance',receivedS:x=>`${x} received in total`,fRecv:'Total Received',fSpent:'Total Spent',fAdded:'Balance added:',fUpdated:'Balance updated.',fDeleted:'Balance entry deleted.',fDlgTitle:'Delete Balance Entry',fDelQ1:'Are you sure you want to delete the balance entry ',noFund:'No balance added yet.',pdfRecv:'Received',pdfBal:'Balance',pdfUser:'User',pdfBtn:'Download PDF',pdfMonthLbl:'Report month (leave empty for all time)',pdfTitle:'Expense Report',pdfGen:'Generated',pdfTotal:'Total expense',pdfEntries:'Entries',pdfAvg:'Average per entry',pdfByCat:'By category',pdfAll:'All expenses',pdfTotalRow:'Total',pdfPage:(a,b)=>`Page ${D(a)} / ${D(b)}`,pdfDone:'PDF downloaded.',pdfFail:'PDF failed:',installHelp:'To install: open this page in Chrome, tap the ⋮ menu, then Install app. On iPhone use Safari: Share, then Add to Home Screen.',loginSub:'Sign in to continue',signin:'Sign in',email:'Email',password:'Password',forgot:'Forgot password',dash:'Dashboard',add:'Add Expense',hist:'History',set:'Settings & Backup',install:'Install app',signout:'Sign out',langTitle:'Change language',
+en:{wipeHdr:'Danger Zone',wipeInfo:'Permanently deletes every expense and balance entry from the server and this device, so you can start fresh. Categories and budget settings are kept.',wipeBtn:'Clear All Data',wipeTitle:'Clear All Data',wipeMsg:(a,b)=>`This will permanently delete ${D(a)} expenses and ${D(b)} balance entries. This cannot be undone.`,wipeBk:'Download a backup first (recommended)',wipeType:'Type DELETE to confirm',wipeGo:'Delete Everything',wipeDone:'All data cleared. You can start fresh.',wipeNone:'There is no data to clear.',fund:'Add Balance',fundTitle:'Add Balance',fundEditTitle:'Edit Balance',fundSave:'Save Balance',fundUpdate:'Update Balance',fundHist:'Balance History',ph_fnote:'e.g. Sent from home, weekly allowance',balance:'Balance',receivedS:x=>`${x} received in total`,fRecv:'Total Received',fSpent:'Total Spent',fAdded:'Balance added:',fUpdated:'Balance updated.',fDeleted:'Balance entry deleted.',fDlgTitle:'Delete Balance Entry',fDelQ1:'Are you sure you want to delete the balance entry ',noFund:'No balance added yet.',pdfRecv:'Received',pdfBal:'Balance',pdfUser:'User',pdfBtn:'Download PDF',pdfMonthLbl:'Report month (leave empty for all time)',pdfTitle:'Expense Report',pdfGen:'Generated',pdfTotal:'Total expense',pdfEntries:'Entries',pdfAvg:'Average per entry',pdfByCat:'By category',pdfAll:'All expenses',pdfTotalRow:'Total',pdfPage:(a,b)=>`Page ${D(a)} / ${D(b)}`,pdfDone:'PDF downloaded.',pdfFail:'PDF failed:',installHelp:'To install: open this page in Chrome, tap the ⋮ menu, then Install app. On iPhone use Safari: Share, then Add to Home Screen.',loginSub:'Sign in to continue',signin:'Sign in',email:'Email',password:'Password',forgot:'Forgot password',dash:'Dashboard',add:'Add Expense',hist:'History',set:'Settings & Backup',install:'Install app',signout:'Sign out',langTitle:'Change language',
 budgetHdr:'Monthly Budget',last7:'Last 7 Days',catMonth:'This Month by Category',recent:'Recent Expenses',
 th_date:'Date',th_cat:'Category',th_note:'Note',th_method:'Method',th_amount:'Amount',th_actions:'Actions',
 addTitle:'Add New Expense',editTitle:'Edit Expense',lbl_amount:'Amount (BDT)',lbl_method:'Payment Method',ph_note:'e.g. Lunch, rickshaw fare…',
@@ -317,7 +326,7 @@ wrongCred:'Wrong email or password.',badEmail:'Invalid email address.',tooMany:'
 badAmount:'Enter a valid amount.',chooseDate:'Choose a date.',saveFail:'Save failed:',updated:'Expense updated.',added:'Expense added:',delFail:'Delete failed:',deleted:'Expense deleted.',atLeastCat:'Add at least one category.',setSaved:'Settings saved.',notLoaded:'Data is not loaded yet.',bkDone:'Backup downloaded.',noExport:'No expenses to export.',restored:'Backup restored.',restoreFail:'Restore failed:',invalidBk:'Invalid backup file.',
 found:n=>`Found ${D(n)} expenses.`,confirmRestore:'Confirm Restore',confirmMsg:n=>`Restore ${D(n)} expenses? Entries with the same ID are overwritten; others are kept.`,
 m_Cash:'Cash',m_bKash:'bKash',m_Nagad:'Nagad',m_Rocket:'Rocket',m_Card:'Card',m_Bank:'Bank',m_Other:'Other'},
-bn:{fund:'ব্যালেন্স যোগ',fundTitle:'ব্যালেন্স যোগ করুন',fundEditTitle:'ব্যালেন্স সম্পাদনা',fundSave:'ব্যালেন্স সেভ করুন',fundUpdate:'ব্যালেন্স আপডেট করুন',fundHist:'ব্যালেন্সের ইতিহাস',ph_fnote:'যেমন: বাসা থেকে পাঠানো, সাপ্তাহিক টাকা',balance:'বর্তমান ব্যালেন্স',receivedS:x=>`মোট পেয়েছেন ${x}`,fRecv:'মোট পেয়েছেন',fSpent:'মোট খরচ',fAdded:'ব্যালেন্স যোগ হয়েছে:',fUpdated:'ব্যালেন্স আপডেট হয়েছে।',fDeleted:'ব্যালেন্স এন্ট্রি মুছে ফেলা হয়েছে।',fDlgTitle:'ব্যালেন্স এন্ট্রি মুছুন',fDelQ1:'আপনি কি নিশ্চিত যে ব্যালেন্স এন্ট্রি ',noFund:'এখনও কোনো ব্যালেন্স যোগ করা হয়নি।',pdfRecv:'পাওয়া টাকা',pdfBal:'ব্যালেন্স',c_Balance:'ব্যালেন্স',pdfUser:'ইউজার',pdfBtn:'PDF ডাউনলোড',pdfMonthLbl:'রিপোর্টের মাস (খালি রাখলে সব সময়ের)',pdfTitle:'খরচের রিপোর্ট',pdfGen:'তৈরির তারিখ',pdfTotal:'মোট খরচ',pdfEntries:'এন্ট্রি',pdfAvg:'প্রতি এন্ট্রিতে গড়',pdfByCat:'ক্যাটাগরি অনুযায়ী',pdfAll:'সব খরচ',pdfTotalRow:'মোট',pdfPage:(a,b)=>`পৃষ্ঠা ${D(a)} / ${D(b)}`,pdfDone:'PDF ডাউনলোড হয়েছে।',pdfFail:'PDF তৈরি ব্যর্থ:',installHelp:'ইন্সটল করতে: এই পেজ Chrome-এ খুলে ⋮ মেনু থেকে Install app চাপুন। iPhone-এ Safari-তে Share → Add to Home Screen চাপুন।',loginSub:'চালিয়ে যেতে লগইন করুন',signin:'লগইন',email:'ইমেইল',password:'পাসওয়ার্ড',forgot:'পাসওয়ার্ড ভুলে গেছেন?',dash:'ড্যাশবোর্ড',add:'খরচ যোগ করুন',hist:'খরচের তালিকা',set:'সেটিংস ও ব্যাকআপ',install:'অ্যাপ ইন্সটল করুন',signout:'লগআউট',langTitle:'ভাষা বদলান',
+bn:{wipeHdr:'বিপজ্জনক এলাকা',wipeInfo:'সার্ভার ও এই ডিভাইস থেকে সব খরচ আর ব্যালেন্সের এন্ট্রি চিরতরে মুছে যাবে, যাতে নতুন করে শুরু করতে পারেন। ক্যাটাগরি ও বাজেট সেটিংস থেকে যাবে।',wipeBtn:'সব ডেটা মুছুন',wipeTitle:'সব ডেটা মুছুন',wipeMsg:(a,b)=>`${D(a)}টি খরচ আর ${D(b)}টি ব্যালেন্স এন্ট্রি চিরতরে মুছে যাবে। এটা আর ফেরানো যাবে না।`,wipeBk:'আগে ব্যাকআপ ডাউনলোড করুন (প্রস্তাবিত)',wipeType:'নিশ্চিত করতে DELETE লিখুন',wipeGo:'সব মুছে ফেলুন',wipeDone:'সব ডেটা মুছে গেছে। এখন নতুন করে শুরু করতে পারেন।',wipeNone:'মোছার মতো কোনো ডেটা নেই।',fund:'ব্যালেন্স যোগ',fundTitle:'ব্যালেন্স যোগ করুন',fundEditTitle:'ব্যালেন্স সম্পাদনা',fundSave:'ব্যালেন্স সেভ করুন',fundUpdate:'ব্যালেন্স আপডেট করুন',fundHist:'ব্যালেন্সের ইতিহাস',ph_fnote:'যেমন: বাসা থেকে পাঠানো, সাপ্তাহিক টাকা',balance:'বর্তমান ব্যালেন্স',receivedS:x=>`মোট পেয়েছেন ${x}`,fRecv:'মোট পেয়েছেন',fSpent:'মোট খরচ',fAdded:'ব্যালেন্স যোগ হয়েছে:',fUpdated:'ব্যালেন্স আপডেট হয়েছে।',fDeleted:'ব্যালেন্স এন্ট্রি মুছে ফেলা হয়েছে।',fDlgTitle:'ব্যালেন্স এন্ট্রি মুছুন',fDelQ1:'আপনি কি নিশ্চিত যে ব্যালেন্স এন্ট্রি ',noFund:'এখনও কোনো ব্যালেন্স যোগ করা হয়নি।',pdfRecv:'পাওয়া টাকা',pdfBal:'ব্যালেন্স',c_Balance:'ব্যালেন্স',pdfUser:'ইউজার',pdfBtn:'PDF ডাউনলোড',pdfMonthLbl:'রিপোর্টের মাস (খালি রাখলে সব সময়ের)',pdfTitle:'খরচের রিপোর্ট',pdfGen:'তৈরির তারিখ',pdfTotal:'মোট খরচ',pdfEntries:'এন্ট্রি',pdfAvg:'প্রতি এন্ট্রিতে গড়',pdfByCat:'ক্যাটাগরি অনুযায়ী',pdfAll:'সব খরচ',pdfTotalRow:'মোট',pdfPage:(a,b)=>`পৃষ্ঠা ${D(a)} / ${D(b)}`,pdfDone:'PDF ডাউনলোড হয়েছে।',pdfFail:'PDF তৈরি ব্যর্থ:',installHelp:'ইন্সটল করতে: এই পেজ Chrome-এ খুলে ⋮ মেনু থেকে Install app চাপুন। iPhone-এ Safari-তে Share → Add to Home Screen চাপুন।',loginSub:'চালিয়ে যেতে লগইন করুন',signin:'লগইন',email:'ইমেইল',password:'পাসওয়ার্ড',forgot:'পাসওয়ার্ড ভুলে গেছেন?',dash:'ড্যাশবোর্ড',add:'খরচ যোগ করুন',hist:'খরচের তালিকা',set:'সেটিংস ও ব্যাকআপ',install:'অ্যাপ ইন্সটল করুন',signout:'লগআউট',langTitle:'ভাষা বদলান',
 budgetHdr:'মাসিক বাজেট',last7:'শেষ ৭ দিন',catMonth:'এই মাসের ক্যাটাগরি অনুযায়ী খরচ',recent:'সাম্প্রতিক খরচ',
 th_date:'তারিখ',th_cat:'ক্যাটাগরি',th_note:'নোট',th_method:'মাধ্যম',th_amount:'পরিমাণ',th_actions:'অ্যাকশন',
 addTitle:'নতুন খরচ যোগ করুন',editTitle:'খরচ সম্পাদনা করুন',lbl_amount:'পরিমাণ (BDT)',lbl_method:'পেমেন্ট মাধ্যম',ph_note:'যেমন: দুপুরের খাবার, রিকশা ভাড়া…',
@@ -644,6 +653,33 @@ $('dl').onclick=()=>{
   dlFile(JSON.stringify(items.concat(funds).map(({id,kind,date,amount,category,method,note,createdMs})=>({id,kind,date,amount,category,method,note,createdMs})),null,2),'Expenses_Backup_'+stampName()+'.json','application/json');
   toast(tx('bkDone'),'success');
 };
+/* ---------- clear all data (server + device) ---------- */
+const wd=$('wdlg');let wDown=null;
+wd.addEventListener('pointerdown',e=>{wDown=e.target});
+wd.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)wd.close(b.dataset.v);else if(e.target===wd&&wDown===wd)wd.close('no')});
+$('wtype').oninput=()=>{$('wgo').disabled=$('wtype').value.trim().toUpperCase()!=='DELETE'};
+$('wipe').onclick=async()=>{
+  if(!gotFirst)return toast(tx('notLoaded'),'warning');
+  if(!navigator.onLine)return toast(tx('noNet'),'error');
+  const all=items.concat(funds);
+  if(!all.length)return toast(tx('wipeNone'),'info');
+  $('wmsg').textContent=tx('wipeMsg',items.length,funds.length);
+  $('wtype').value='';$('wgo').disabled=true;$('wbk').checked=true;wd.returnValue='';
+  const ok=await new Promise(r=>{wd.addEventListener('close',()=>r(wd.returnValue==='yes'),{once:true});wd.showModal()});
+  if(!ok)return;
+  if($('wbk').checked)$('dl').onclick();
+  const b=$('wipe');b.disabled=true;b.classList.add('busy');
+  try{
+    for(let i=0;i<all.length;i+=400){
+      const w=writeBatch(db);
+      all.slice(i,i+400).forEach(x=>w.delete(doc(db,'users',uid,'expenses',x.id)));
+      await w.commit();
+    }
+    resetForm();fReset();toast(tx('wipeDone'),'success');
+  }catch(x){toast(tx('delFail')+' '+x.message,'error')}
+  b.disabled=false;b.classList.remove('busy');
+};
+
 /* ---------- PDF report (drawn with the page fonts, so Bangla is exact; no print dialog) ---------- */
 function buildPdf(jpgs,w,h){
   const PW=595.28,PH=841.89,enc=new TextEncoder(),parts=[],off=[];let len=0,n=jpgs.length;

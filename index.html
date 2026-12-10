@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1f4e79">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily Ledger">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Daily Ledger</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
@@ -118,6 +125,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
   <button type="button" class="nav" data-go="add" title="Add Expense"><i class="fas fa-plus-circle"></i><span>Add Expense</span></button>
   <button type="button" class="nav" data-go="hist" title="History"><i class="fas fa-list"></i><span>History</span></button>
   <button type="button" class="nav" data-go="set" title="Settings & Backup"><i class="fas fa-gear"></i><span>Settings &amp; Backup</span></button>
+  <button type="button" class="nav" id="inst" title="Install app" hidden><i class="fas fa-download"></i><span>Install app</span></button>
   <button type="button" class="nav end" id="out" title="Sign out"><i class="fas fa-right-from-bracket"></i><span>Sign out</span></button>
 </aside>
 <main>
@@ -153,7 +161,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
     <div class="ph"><i class="fas fa-plus-circle"></i><span id="title">Add New Expense</span></div>
     <div class="pb grid">
       <div class="g"><label for="date">Date <em>*</em></label><input id="date" type="date" required></div>
-      <div class="g"><label for="amount">Amount (৳) <em>*</em></label><input id="amount" type="number" inputmode="decimal" min="0.01" step="any" required></div>
+      <div class="g"><label for="amount">Amount (BDT) <em>*</em></label><input id="amount" type="number" inputmode="decimal" min="0.01" step="any" required></div>
       <div class="g"><label for="category">Category <em>*</em></label><select id="category" required></select></div>
       <div class="g"><label for="method">Payment Method</label><select id="method"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Card</option><option>Bank</option><option>Other</option></select></div>
       <div class="g full"><label for="note">Note</label><textarea id="note" rows="2" placeholder="e.g. Lunch, rickshaw fare…"></textarea></div>
@@ -180,7 +188,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
     <div class="panel" style="margin-bottom:12px">
       <div class="ph"><i class="fas fa-gear"></i>Settings</div>
       <div class="pb grid">
-        <div class="g"><label for="budget">Monthly Budget (৳, 0 = off)</label><input id="budget" type="number" inputmode="numeric" min="0" step="1"></div>
+        <div class="g"><label for="budget">Monthly Budget (BDT, 0 = off)</label><input id="budget" type="number" inputmode="numeric" min="0" step="1"></div>
         <div class="g full"><label for="cats_in">Categories (one per line)</label><textarea id="cats_in" rows="8"></textarea></div>
         <div class="actions"><button type="button" class="btn" id="saveSet">Save Settings</button></div>
       </div>
@@ -228,7 +236,7 @@ let page=1,sortBy='date',dir=-1,pending=false,fromCache=true,gotFirst=false;
 const p2=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const todayS=()=>ymd(new Date());
-const fm=n=>(n<0?'-':'')+'৳'+(Math.round(Math.abs(+n||0)*100)/100).toLocaleString('en-US');
+const fm=n=>(n<0?'-':'')+'BDT '+(Math.round(Math.abs(+n||0)*100)/100).toLocaleString('en-US');
 const sum=a=>a.reduce((s,x)=>s+(+x.amount||0),0);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function toast(t,type='info',ms=4000){const d=el('div',type,t);d.onclick=()=>d.remove();$('toasts').append(d);setTimeout(()=>d.remove(),ms)}
@@ -481,6 +489,15 @@ $('file').onchange=async e=>{
 };
 
 if(!configured)document.body.classList.remove('has-side');
+
+/* ---------- install prompt ---------- */
+let dp=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').hidden=false});
+$('inst').onclick=async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(x){}dp=null;$('inst').hidden=true};
+addEventListener('appinstalled',()=>{dp=null;$('inst').hidden=true});
+</script>
+<script>
+if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 </script>
 </body>
 </html>

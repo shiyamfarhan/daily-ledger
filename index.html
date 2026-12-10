@@ -11,6 +11,13 @@
   try{localStorage.setItem('ledger-base',base)}catch(e){}
   if(p!==null)history.replaceState(null,'',base+p.replace(/^\/+/,''));
   document.write('<base href="'+base+'">');
+  try{document.documentElement.lang=localStorage.getItem('ledger-lang')==='bn'?'bn':'en'}catch(e){}
+  /* Hind Siliguri (Bangla) - the font files sit in the same folder as this page */
+  var fs=document.createElement('style');
+  fs.textContent=[['Regular',400],['Medium',500],['SemiBold',600],['Bold',700]].map(function(w){
+    return '@font-face{font-family:"Hind Siliguri";font-style:normal;font-weight:'+w[1]+';font-display:swap;src:url("'+base+'HindSiliguri-'+w[0]+'.woff2") format("woff2")}';
+  }).join('')+'html[lang="bn"] body{font-family:"Hind Siliguri",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Noto Sans Bengali",sans-serif}';
+  document.head.appendChild(fs);
   if('serviceWorker' in navigator)navigator.serviceWorker.register(base+'sw.js').catch(function(){});
   addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.installEvent=e;document.documentElement.classList.add('can-install')});
   addEventListener('appinstalled',function(){window.installEvent=null;document.documentElement.classList.remove('can-install')});

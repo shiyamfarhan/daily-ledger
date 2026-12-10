@@ -241,7 +241,7 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
     <div class="panel">
       <div class="ph"><i class="fas fa-database"></i><span data-i18n="bkHdr">Backup / Restore</span></div>
       <div class="pb grid">
-        <div class="g full"><label data-i18n="dlLbl">Download</label><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="dl"><i class="fas fa-download"></i> <span data-i18n="dlBtn">Download Backup (JSON)</span></button><button type="button" class="btn" id="csv"><i class="fas fa-file-csv"></i> <span data-i18n="csvBtn">Export CSV</span></button></div></div>
+        <div class="g full"><label data-i18n="dlLbl">Download</label><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="dl"><i class="fas fa-download"></i> <span data-i18n="dlBtn">Download Backup (JSON)</span></button><input id="pdfMonth" type="month" data-i18n-aria="pdfMonthLbl" aria-label="Report month" style="width:auto;min-height:38px"><button type="button" class="btn" id="pdf"><i class="fas fa-file-pdf"></i> <span data-i18n="pdfBtn">Download PDF</span></button><div style="flex-basis:100%;font-size:12px;color:var(--muted)" data-i18n="pdfMonthLbl">Report month (leave empty for all time)</div></div></div>
         <div class="g full"><label for="file" data-i18n="restoreLbl">Restore from Backup (merges into existing data)</label><input id="file" type="file" accept=".json,application/json"><div id="preview" style="font-size:13px"></div></div>
       </div>
     </div>
@@ -281,7 +281,7 @@ let page=1,sortBy='date',dir=-1,pending=false,fromCache=true,gotFirst=false;
 let lang='en';try{lang=localStorage.getItem('ledger-lang')==='bn'?'bn':'en'}catch(x){}
 function D(v){v=String(v);return lang==='bn'?v.replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):v}
 const T={
-en:{installHelp:'To install: open this page in Chrome, tap the ⋮ menu, then Install app. On iPhone use Safari: Share, then Add to Home Screen.',loginSub:'Sign in to continue',signin:'Sign in',email:'Email',password:'Password',forgot:'Forgot password',dash:'Dashboard',add:'Add Expense',hist:'History',set:'Settings & Backup',install:'Install app',signout:'Sign out',langTitle:'Change language',
+en:{pdfUser:'User',pdfBtn:'Download PDF',pdfMonthLbl:'Report month (leave empty for all time)',pdfTitle:'Expense Report',pdfGen:'Generated',pdfTotal:'Total expense',pdfEntries:'Entries',pdfAvg:'Average per entry',pdfByCat:'By category',pdfAll:'All expenses',pdfTotalRow:'Total',pdfPage:(a,b)=>`Page ${D(a)} / ${D(b)}`,pdfDone:'PDF downloaded.',pdfFail:'PDF failed:',installHelp:'To install: open this page in Chrome, tap the ⋮ menu, then Install app. On iPhone use Safari: Share, then Add to Home Screen.',loginSub:'Sign in to continue',signin:'Sign in',email:'Email',password:'Password',forgot:'Forgot password',dash:'Dashboard',add:'Add Expense',hist:'History',set:'Settings & Backup',install:'Install app',signout:'Sign out',langTitle:'Change language',
 budgetHdr:'Monthly Budget',last7:'Last 7 Days',catMonth:'This Month by Category',recent:'Recent Expenses',
 th_date:'Date',th_cat:'Category',th_note:'Note',th_method:'Method',th_amount:'Amount',th_actions:'Actions',
 addTitle:'Add New Expense',editTitle:'Edit Expense',lbl_amount:'Amount (BDT)',lbl_method:'Payment Method',ph_note:'e.g. Lunch, rickshaw fare…',
@@ -295,7 +295,7 @@ wrongCred:'Wrong email or password.',badEmail:'Invalid email address.',tooMany:'
 badAmount:'Enter a valid amount.',chooseDate:'Choose a date.',saveFail:'Save failed:',updated:'Expense updated.',added:'Expense added:',delFail:'Delete failed:',deleted:'Expense deleted.',atLeastCat:'Add at least one category.',setSaved:'Settings saved.',notLoaded:'Data is not loaded yet.',bkDone:'Backup downloaded.',noExport:'No expenses to export.',restored:'Backup restored.',restoreFail:'Restore failed:',invalidBk:'Invalid backup file.',
 found:n=>`Found ${D(n)} expenses.`,confirmRestore:'Confirm Restore',confirmMsg:n=>`Restore ${D(n)} expenses? Entries with the same ID are overwritten; others are kept.`,
 m_Cash:'Cash',m_bKash:'bKash',m_Nagad:'Nagad',m_Rocket:'Rocket',m_Card:'Card',m_Bank:'Bank',m_Other:'Other'},
-bn:{installHelp:'ইন্সটল করতে: এই পেজ Chrome-এ খুলে ⋮ মেনু থেকে Install app চাপুন। iPhone-এ Safari-তে Share → Add to Home Screen চাপুন।',loginSub:'চালিয়ে যেতে লগইন করুন',signin:'লগইন',email:'ইমেইল',password:'পাসওয়ার্ড',forgot:'পাসওয়ার্ড ভুলে গেছেন?',dash:'ড্যাশবোর্ড',add:'খরচ যোগ করুন',hist:'খরচের তালিকা',set:'সেটিংস ও ব্যাকআপ',install:'অ্যাপ ইন্সটল করুন',signout:'লগআউট',langTitle:'ভাষা বদলান',
+bn:{pdfUser:'ইউজার',pdfBtn:'PDF ডাউনলোড',pdfMonthLbl:'রিপোর্টের মাস (খালি রাখলে সব সময়ের)',pdfTitle:'খরচের রিপোর্ট',pdfGen:'তৈরির তারিখ',pdfTotal:'মোট খরচ',pdfEntries:'এন্ট্রি',pdfAvg:'প্রতি এন্ট্রিতে গড়',pdfByCat:'ক্যাটাগরি অনুযায়ী',pdfAll:'সব খরচ',pdfTotalRow:'মোট',pdfPage:(a,b)=>`পৃষ্ঠা ${D(a)} / ${D(b)}`,pdfDone:'PDF ডাউনলোড হয়েছে।',pdfFail:'PDF তৈরি ব্যর্থ:',installHelp:'ইন্সটল করতে: এই পেজ Chrome-এ খুলে ⋮ মেনু থেকে Install app চাপুন। iPhone-এ Safari-তে Share → Add to Home Screen চাপুন।',loginSub:'চালিয়ে যেতে লগইন করুন',signin:'লগইন',email:'ইমেইল',password:'পাসওয়ার্ড',forgot:'পাসওয়ার্ড ভুলে গেছেন?',dash:'ড্যাশবোর্ড',add:'খরচ যোগ করুন',hist:'খরচের তালিকা',set:'সেটিংস ও ব্যাকআপ',install:'অ্যাপ ইন্সটল করুন',signout:'লগআউট',langTitle:'ভাষা বদলান',
 budgetHdr:'মাসিক বাজেট',last7:'শেষ ৭ দিন',catMonth:'এই মাসের ক্যাটাগরি অনুযায়ী খরচ',recent:'সাম্প্রতিক খরচ',
 th_date:'তারিখ',th_cat:'ক্যাটাগরি',th_note:'নোট',th_method:'মাধ্যম',th_amount:'পরিমাণ',th_actions:'অ্যাকশন',
 addTitle:'নতুন খরচ যোগ করুন',editTitle:'খরচ সম্পাদনা করুন',lbl_amount:'পরিমাণ (BDT)',lbl_method:'পেমেন্ট মাধ্যম',ph_note:'যেমন: দুপুরের খাবার, রিকশা ভাড়া…',
@@ -440,7 +440,7 @@ function fillCats(){
 function resetForm(){
   editId=null;$('f').reset();$('date').value=todayS();$('title').textContent=tx('addTitle');$('saveBtn').textContent=tx('save');
 }
-$('date').value=todayS();$('fmonth').value=todayS().slice(0,7);
+$('date').value=todayS();$('fmonth').value=todayS().slice(0,7);$('pdfMonth').value=todayS().slice(0,7);
 $('cancel').onclick=()=>{const was=editId!==null;resetForm();go(was?'hist':'dash')};
 $('f').onsubmit=e=>{
   e.preventDefault();
@@ -567,12 +567,126 @@ $('dl').onclick=()=>{
   dlFile(JSON.stringify(items.map(({id,date,amount,category,method,note,createdMs})=>({id,date,amount,category,method,note,createdMs})),null,2),'Expenses_Backup_'+stampName()+'.json','application/json');
   toast(tx('bkDone'),'success');
 };
-$('csv').onclick=()=>{
-  if(!items.length)return toast(tx('noExport'),'warning');
-  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const lines=['Date,Category,Method,Amount,Note',...sorted().map(x=>[x.date,x.category,x.method,x.amount,x.note].map(q).join(','))];
-  dlFile('\ufeff'+lines.join('\r\n'),'Expenses_'+stampName()+'.csv','text/csv;charset=utf-8');
-};
+/* ---------- PDF report (drawn with the page fonts, so Bangla is exact; no print dialog) ---------- */
+function buildPdf(jpgs,w,h){
+  const PW=595.28,PH=841.89,enc=new TextEncoder(),parts=[],off=[];let len=0,n=jpgs.length;
+  const push=d=>{const u=typeof d==='string'?enc.encode(d):d;parts.push(u);len+=u.length};
+  const obj=(i,body)=>{off[i]=len;push(i+' 0 obj\n');push(body);push('\nendobj\n')};
+  push('%PDF-1.4\n');push(new Uint8Array([0x25,0xE2,0xE3,0xCF,0xD3,0x0A]));
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids ['+jpgs.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] /Count '+n+' >>');
+  jpgs.forEach((j,i)=>{
+    const pg=3+3*i,ct=4+3*i,im=5+3*i,cs='q '+PW+' 0 0 '+PH+' 0 0 cm /Im0 Do Q';
+    obj(pg,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+ct+' 0 R >>');
+    obj(ct,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
+    off[im]=len;push(im+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+j.length+' >>\nstream\n');push(j);push('\nendstream\nendobj\n');
+  });
+  const total=3+3*n,xr=len;
+  push('xref\n0 '+total+'\n0000000000 65535 f \n');
+  for(let i=1;i<total;i++)push(String(off[i]).padStart(10,'0')+' 00000 n \n');
+  push('trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'});
+}
+async function makePdf(){
+  const mo=$('pdfMonth').value;
+  const list=items.filter(x=>!mo||x.date.startsWith(mo)).sort((a,b)=>a.date.localeCompare(b.date)||(a.createdMs||0)-(b.createdMs||0));
+  if(!list.length)return toast(tx('noExport'),'warning');
+  const btn=$('pdf');btn.disabled=true;btn.classList.add('busy');
+  try{
+    const FF='"Hind Siliguri","Noto Sans Bengali","Segoe UI",Arial,sans-serif';
+    try{await Promise.all([400,500,600,700].map(w=>document.fonts.load(w+' 20px "Hind Siliguri"','আ1Aa')))}catch(x){}
+    const W=1240,H=1754,M=72,CW=W-2*M,BOT=H-100,INK='#1f2328',MUTE='#57606a',LINE='#d0d7de',PRI='#1f4e79',GOLD='#d4a72c',ALT='#f6f8fa';
+    const pages=[];let cv,cx,y;
+    const put=(str,x,yy,w,sz,col,al)=>{cx.font=w+' '+sz+'px '+FF;cx.fillStyle=col;cx.textAlign=al||'left';cx.fillText(str,x,yy)};
+    const rect=(x,yy,w,h,col)=>{cx.fillStyle=col;cx.fillRect(x,yy,w,h)};
+    const newPage=()=>{cv=document.createElement('canvas');cv.width=W;cv.height=H;cx=cv.getContext('2d');cx.textBaseline='alphabetic';rect(0,0,W,H,'#fff');pages.push(cv);y=M};
+    const graphemes=t=>{try{return[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(t)].map(g=>g.segment)}catch(e){return Array.from(t)}};
+    function wrap(str,maxW,w,sz){
+      cx.font=w+' '+sz+'px '+FF;const out=[];
+      String(str||'').split(/\r?\n/).forEach(para=>{
+        let line='';
+        para.split(/(\s+)/).forEach(word=>{
+          if(!word)return;
+          if(cx.measureText(line+word).width<=maxW){line+=word;return}
+          if(line.trim()){out.push(line.trimEnd());line=''}
+          word=word.trimStart();
+          if(cx.measureText(word).width<=maxW){line=word;return}
+          graphemes(word).forEach(ch=>{if(cx.measureText(line+ch).width>maxW&&line){out.push(line);line=''}line+=ch});
+        });
+        out.push(line.trimEnd());
+      });
+      return out.length?out:[''];
+    }
+    function fit(str,maxW,w,sz){
+      cx.font=w+' '+sz+'px '+FF;str=String(str||'');if(cx.measureText(str).width<=maxW)return str;
+      const g=graphemes(str);while(g.length>1&&cx.measureText(g.join('')+'…').width>maxW)g.pop();return g.join('')+'…';
+    }
+    const total=sum(list),cnt=list.length;
+    const mlabel=mo?new Intl.DateTimeFormat(lang==='bn'?'bn-BD':'en-GB',{month:'long',year:'numeric'}).format(new Date(+mo.slice(0,4),+mo.slice(5,7)-1,1)):tx('allTime');
+    /* header */
+    newPage();rect(0,0,W,132,PRI);rect(0,132,W,6,GOLD);
+    put('Daily Ledger',M,68,700,44,'#fff');
+    put(tx('pdfTitle')+' · '+mlabel,M,112,500,25,'#dbe7f3');
+    put(tx('pdfUser')+': '+($('mail').textContent||'-'),W-M,66,500,22,'#fff','right');
+    put(tx('pdfGen')+': '+D(todayS()),W-M,112,400,21,'#dbe7f3','right');
+    y=138+44;
+    /* summary boxes */
+    const bw=(CW-40)/3,bh=112;
+    [[tx('pdfTotal'),fm(total)],[tx('pdfEntries'),D(cnt)],[tx('pdfAvg'),fm(total/cnt)]].forEach((b,i)=>{
+      const x=M+i*(bw+20);rect(x,y,bw,bh,ALT);rect(x,y,bw,5,PRI);cx.strokeStyle=LINE;cx.lineWidth=1;cx.strokeRect(x+.5,y+.5,bw-1,bh-1);
+      put(b[0],x+22,y+44,600,21,MUTE);put(b[1],x+22,y+88,700,34,INK);
+    });
+    y+=bh+46;
+    /* by category */
+    const g={};list.forEach(x=>g[x.category]=(g[x.category]||0)+x.amount);
+    const rows=Object.entries(g).sort((a,b)=>b[1]-a[1]);
+    put(tx('pdfByCat'),M,y,700,28,PRI);y+=14;rect(M,y,CW,2,GOLD);y+=14;
+    rows.forEach(([name,v])=>{
+      if(y+44>BOT){newPage()}
+      const share=total?v/total:0;
+      put(fit(catLabel(name),250,500,23),M,y+30,500,23,INK);
+      rect(M+270,y+14,470,16,ALT);rect(M+270,y+14,Math.max(3,470*share),16,PRI);
+      put(D(Math.round(share*100))+'%',W-M-250,y+30,500,22,MUTE,'right');
+      put(fm(v),W-M,y+30,600,23,INK,'right');
+      y+=44;
+    });
+    y+=34;
+    /* expenses table */
+    const cols=[['th_date',150,'left'],['th_cat',190,'left'],['th_note',CW-150-190-150-200,'left'],['th_method',150,'left'],['th_amount',200,'right']];
+    const xs=[];let acc=M;cols.forEach(c=>{xs.push(acc);acc+=c[1]});
+    const head=()=>{
+      rect(M,y,CW,52,ALT);cx.strokeStyle=LINE;cx.lineWidth=1;cx.strokeRect(M+.5,y+.5,CW-1,51);
+      cols.forEach((c,i)=>put(tx(c[0]),c[2]==='right'?xs[i]+c[1]-14:xs[i]+14,y+35,700,21,INK,c[2]));
+      y+=52;
+    };
+    if(y+52+60>BOT)newPage();
+    put(tx('pdfAll'),M,y,700,28,PRI);y+=14;rect(M,y,CW,2,GOLD);y+=22;
+    head();
+    list.forEach(x=>{
+      const nl=wrap(x.note,cols[2][1]-28,400,22),rh=Math.max(1,nl.length)*34+18;
+      if(y+rh>BOT){newPage();head()}
+      put(D(x.date),xs[0]+14,y+34,400,22,INK);
+      put(fit(catLabel(x.category),cols[1][1]-28,400,22),xs[1]+14,y+34,400,22,INK);
+      nl.forEach((l,i)=>put(l,xs[2]+14,y+34+i*34,400,22,INK));
+      put(fit(methLabel(x.method),cols[3][1]-28,400,22),xs[3]+14,y+34,400,22,INK);
+      put(fm(x.amount),xs[4]+cols[4][1]-14,y+34,500,22,INK,'right');
+      rect(M,y+rh-1,CW,1,LINE);y+=rh;
+    });
+    if(y+56>BOT)newPage();
+    rect(M,y,CW,56,ALT);rect(M,y,CW,2,PRI);
+    put(tx('pdfTotalRow'),xs[0]+14,y+38,700,23,INK);put(fm(total),W-M-14,y+38,700,24,INK,'right');
+    /* footers */
+    pages.forEach((c,i)=>{cx=c.getContext('2d');rect(M,H-84,CW,1,LINE);put('© 2026 Daily Ledger · Powered by Farhan Tanzid Shiyam',M,H-46,400,20,MUTE);put(tx('pdfPage',i+1,pages.length),W-M,H-46,400,20,MUTE,'right')});
+    /* JPEG pages -> PDF */
+    const jpgs=pages.map(c=>{const bin=atob(c.toDataURL('image/jpeg',0.92).split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u});
+    pages.length=0;
+    dlFile(buildPdf(jpgs,W,H),'Daily_Ledger_'+(mo||'All')+'.pdf','application/pdf');
+    toast(tx('pdfDone'),'success');
+  }catch(e){toast(tx('pdfFail')+' '+(e&&e.message||e),'error')}
+  btn.disabled=false;btn.classList.remove('busy');
+}
+$('pdf').onclick=makePdf;
+
 $('file').onchange=async e=>{
   const box=$('preview'),f=e.target.files[0];box.replaceChildren();if(!f)return;
   let data;

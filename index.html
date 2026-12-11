@@ -289,7 +289,7 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
 
 <dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct" data-i18n="dlgTitle">Delete Expense</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div></div><div class="mf"><button type="button" class="btn" data-v="no" data-i18n="cancel">Cancel</button><button type="button" class="btn dng" data-v="yes" data-i18n="del">Delete</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
-<footer>© 2026 Daily Ledger<br>Powered by <a href="https://wa.me/8801319362189" target="_blank" rel="noopener" style="font-weight:600;color:var(--link);text-decoration:none">Farhan Tanzid Shiyam</a><br><small style="opacity:.55">v2026.12.11-3</small></footer>
+<footer>© 2026 Daily Ledger<br>Powered by <a href="https://wa.me/8801319362189" target="_blank" rel="noopener" style="font-weight:600;color:var(--link);text-decoration:none">Farhan Tanzid Shiyam</a><br><small style="opacity:.55">v2026.12.11-4</small></footer>
 </main>
 
 <script type="module">
@@ -445,7 +445,7 @@ if(configured)onAuthStateChanged(auth,u=>{
   if(!u){$('status').hidden=true;say(tx('needSign'));return}
   say(tx('connecting'));
   renderAll();
-  unsub.push(onSnapshot(doc(db,'appConfig','features'),s=>{flags=Object.assign({balance:true,runway:true,wipe:true,pdf:true},s.exists()?s.data():{});applyFlags()},()=>{}));
+  unsub.push(onSnapshot(doc(db,'appConfig','features'),s=>{flags=Object.assign({balance:true,runway:true,wipe:true,pdf:true},s.exists()?s.data():{});applyFlags()},e=>toast('Admin sync: '+(e.code||e.message),'error')));
   unsub.push(onSnapshot(doc(db,'appConfig','categories'),s=>{const l=s.exists()&&s.data().list;adminCats=Array.isArray(l)&&l.length?l:null;syncCats()},()=>{}));
   unsub.push(onSnapshot(col(),{includeMetadataChanges:true},s=>{
     const all=s.docs.map(d=>{const x=d.data();return {id:d.id,kind:x.kind==='fund'?'fund':'exp',date:x.date||'',amount:+x.amount||0,category:x.category||'Other',method:x.method||'',note:x.note||'',createdMs:x.createdMs||0}});

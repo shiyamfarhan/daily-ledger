@@ -1,4 +1,4 @@
-const CACHE='ledger-v8';
+const CACHE='ledger-v9';
 const FILES=['./','manifest.json','icon-192.png','icon-512.png','HindSiliguri-Regular.woff2','HindSiliguri-Medium.woff2','HindSiliguri-SemiBold.woff2','HindSiliguri-Bold.woff2','BalooDa2-Digits.woff2'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))))});
 /* delete only this app's old caches: other apps on the same github.io address keep theirs */
@@ -10,6 +10,11 @@ self.addEventListener('fetch',e=>{
   const lib=u.host==='cdnjs.cloudflare.com'||(u.host==='www.gstatic.com'&&u.pathname.startsWith('/firebasejs/'));
   if(r.method!=='GET'||!(own||lib))return;
   const save=(key,res)=>{if(res.ok||res.type==='opaque'){const copy=res.clone();e.waitUntil(caches.open(CACHE).then(c=>c.put(key,copy)))}return res};
+  /* fonts never change: use the saved file, otherwise the browser's own normal request */
+  if(own&&u.pathname.endsWith('.woff2')){
+    e.respondWith(caches.open(CACHE).then(c=>c.match(r.url).then(hit=>hit||fetch(r).then(res=>{if(res.ok)c.put(r.url,res.clone());return res}))));
+    return;
+  }
   /* 'no-cache' stops the browser handing back its own 10-minute-old copy */
   const net=own?fetch(r.url,{cache:'no-cache',credentials:'same-origin'}):fetch(r);
   e.respondWith(net.then(res=>{

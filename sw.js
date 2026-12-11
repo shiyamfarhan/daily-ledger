@@ -1,4 +1,4 @@
-const CACHE='ledger-v6';
+const CACHE='ledger-v7';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(['./','manifest.json','icon-192.png','icon-512.png','HindSiliguri-Regular.woff2','HindSiliguri-Medium.woff2','HindSiliguri-SemiBold.woff2','HindSiliguri-Bold.woff2'].map(u=>c.add(u).catch(()=>{})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 /* newest copy from the internet first; the saved copy only when offline. Server data is never cached. */

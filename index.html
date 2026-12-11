@@ -5,7 +5,7 @@
 <script>
 (function(){
   var p=new URLSearchParams(location.search).get('p');
-  var base=location.pathname.replace(/(?:index\.html|dashboard|add-expense|add-balance|history|settings)\/?$/,'');
+  var base=location.pathname.replace(/(?:index\.html|dashboard|add-expense|add-balance|history|settings|deposits|mess-bazar)\/?$/,'');
   if(base.slice(-1)!=='/')base+='/';
   window.__BASE=base;
   try{localStorage.setItem('ledger-base',base)}catch(e){}
@@ -139,7 +139,7 @@ body.has-side{padding-left:64px}body.has-side .side{display:flex}body.has-side .
 .side-open .who{display:block;padding:6px 12px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 @media(min-width:900px){body.has-side.side-open{padding-left:250px}.side-open .side{box-shadow:none}}
 #app>[data-view]{display:none}
-#app[data-v=dash]>[data-view=dash],#app[data-v=add]>[data-view=add],#app[data-v=hist]>[data-view=hist],#app[data-v=set]>[data-view=set],#app[data-v=fund]>[data-view=fund]{display:block}
+#app[data-v=dash]>[data-view=dash],#app[data-v=add]>[data-view=add],#app[data-v=hist]>[data-view=hist],#app[data-v=set]>[data-view=set],#app[data-v=fund]>[data-view=fund],#app[data-v=dep]>[data-view=dep],#app[data-v=baz]>[data-view=baz]{display:block}
 .card.bal{border-top-color:#2da44e}.card.bal.neg,.card.neg{border-top-color:var(--danger)}.card.neg b{color:var(--danger)}
 #fsum{margin-bottom:12px}
 #app[data-v=dash]>[data-view=dash]{display:flex;flex-direction:column;gap:12px}
@@ -174,6 +174,8 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
   <button type="button" class="nav" data-go="add" data-i18n-title="add" title="Add Expense"><i class="fas fa-plus-circle"></i><span data-i18n="add">Add Expense</span></button>
   <button type="button" class="nav" data-go="fund" data-i18n-title="fund" title="Add Balance"><i class="fas fa-hand-holding-dollar"></i><span data-i18n="fund">Add Balance</span></button>
   <button type="button" class="nav" data-go="hist" data-i18n-title="hist" title="History"><i class="fas fa-list"></i><span data-i18n="hist">History</span></button>
+  <button type="button" class="nav" data-go="dep" data-i18n-title="dep" title="Deposits"><i class="fas fa-piggy-bank"></i><span data-i18n="dep">Deposits</span></button>
+  <button type="button" class="nav" data-go="baz" data-i18n-title="baz" title="Mess Bazar"><i class="fas fa-basket-shopping"></i><span data-i18n="baz">Mess Bazar</span></button>
   <button type="button" class="nav" data-go="set" data-i18n-title="set" title="Settings & Backup"><i class="fas fa-gear"></i><span data-i18n="set">Settings &amp; Backup</span></button>
   <div class="bot">
     <button type="button" class="nav" id="inst" data-i18n-title="install" title="Install app"><i class="fas fa-download"></i><span data-i18n="install">Install app</span></button>
@@ -243,6 +245,22 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
     </div>
   </section>
 
+  <section data-view="dep">
+    <p style="color:var(--muted);font-size:13px;margin-bottom:10px" data-i18n="depInfo"></p>
+    <div class="cards" id="depSum" style="margin-bottom:12px"></div>
+    <form class="panel" id="depF" autocomplete="off" style="margin-bottom:12px"><div class="ph" data-i18n="depHdr"></div><div class="pb grid"><div class="g"><label for="depName" data-i18n="xName">Name</label><input id="depName" required maxlength="60" list="depNames"></div><datalist id="depNames"></datalist><div class="g"><label for="depType" data-i18n="xType"></label><select id="depType"><option value="in" data-i18n="xIn"></option><option value="out" data-i18n="xOut"></option></select></div><div class="g"><label for="depAmt" data-i18n="lbl_amount">Amount (BDT)</label><input id="depAmt" type="number" inputmode="decimal" min="0.01" step="any" required></div><div class="g"><label for="depDate" data-i18n="th_date">Date</label><input id="depDate" type="date" required></div><div class="g full"><label for="depNote" data-i18n="xFor">Purpose</label><input id="depNote" maxlength="200"></div>
+      <div class="actions"><button type="reset" class="btn" data-i18n="cancel">Cancel</button><button class="btn" data-i18n="xSave">Save</button></div></div></form>
+    <div class="panel"><div class="ph" data-i18n="xList"></div><div class="pb"><div class="tw"><table><thead><tr><th data-i18n="th_date"></th><th data-i18n="xName"></th><th data-i18n="xFor"></th><th data-i18n="th_amount"></th><th data-i18n="th_actions"></th></tr></thead><tbody id="depList"></tbody></table></div></div></div>
+  </section>
+
+  <section data-view="baz">
+    <p style="color:var(--muted);font-size:13px;margin-bottom:10px" data-i18n="bazInfo"></p>
+    <div class="cards" id="bazSum" style="margin-bottom:12px"></div>
+    <form class="panel" id="bazF" autocomplete="off" style="margin-bottom:12px"><div class="ph" data-i18n="bazHdr"></div><div class="pb grid"><div class="g"><label for="bazDate" data-i18n="th_date">Date</label><input id="bazDate" type="date" required></div><div class="g"><label for="bazAmt" data-i18n="lbl_amount">Amount (BDT)</label><input id="bazAmt" type="number" inputmode="decimal" min="0.01" step="any" required></div><div class="g full"><label for="bazNote" data-i18n="xItems">Items</label><input id="bazNote" maxlength="300"></div>
+      <div class="actions"><button type="reset" class="btn" data-i18n="cancel">Cancel</button><button class="btn" data-i18n="xSave">Save</button></div></div></form>
+    <div class="panel"><div class="ph" data-i18n="xList"></div><div class="pb"><div class="g"><label for="bazMonth" data-i18n="month">Month</label><input id="bazMonth" type="month"></div><div class="tw"><table><thead><tr><th data-i18n="th_date"></th><th data-i18n="xItems"></th><th data-i18n="th_amount"></th><th data-i18n="th_actions"></th></tr></thead><tbody id="bazList"></tbody></table></div></div></div>
+  </section>
+
   <!-- History -->
   <section class="panel" data-view="hist">
     <div class="ph"><i class="fas fa-list"></i><span data-i18n="histHdr">Expense History</span></div>
@@ -288,7 +306,7 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
 
 <dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct" data-i18n="dlgTitle">Delete Expense</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div></div><div class="mf"><button type="button" class="btn" data-v="no" data-i18n="cancel">Cancel</button><button type="button" class="btn dng" data-v="yes" data-i18n="del">Delete</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
-<footer>© 2026 Daily Ledger<br>Powered by <a href="https://wa.me/8801319362189" target="_blank" rel="noopener" style="font-weight:600;color:var(--link);text-decoration:none">Farhan Tanzid Shiyam</a><br><small style="opacity:.55">v2026.12.11-7</small></footer>
+<footer>© 2026 Daily Ledger<br>Powered by <a href="https://wa.me/8801319362189" target="_blank" rel="noopener" style="font-weight:600;color:var(--link);text-decoration:none">Farhan Tanzid Shiyam</a><br><small style="opacity:.55">v2026.12.11-9</small></footer>
 </main>
 
 <script type="module">
@@ -414,6 +432,8 @@ if(configured){
 }else{hideSplash();say(tx('setup'),'bad');$('in').hidden=false}
 
 const col=()=>collection(db,'users',uid,'expenses');
+const FOLDER={dep:'deposits',bazar:'bazar'};
+const refOf=(kind,id)=>doc(db,'users',uid,FOLDER[kind]||'expenses',id);
 const setRef=()=>doc(db,'users',uid,'meta','settings');
 
 /* ---------- auth ---------- */
@@ -436,7 +456,7 @@ $('out').onclick=()=>signOut(auth);
 
 if(configured)onAuthStateChanged(auth,u=>{
   hideSplash();
-  unsub.forEach(f=>f());unsub=[];items=[];funds=[];gotFirst=false;pending=false;fromCache=true;
+  unsub.forEach(f=>f());unsub=[];items=[];funds=[];deps=[];bazars=[];resetX();gotFirst=false;pending=false;fromCache=true;
   uid=u?u.uid:null;
   $('app').hidden=!u;$('in').hidden=!!u;
   document.body.classList.toggle('has-side',!!u);
@@ -447,11 +467,16 @@ if(configured)onAuthStateChanged(auth,u=>{
   unsub.push(onSnapshot(doc(db,'appConfig','features'),s=>{flags=Object.assign({balance:true,runway:true,wipe:true,pdf:true},s.exists()?s.data():{});applyFlags()},e=>toast('Admin sync: '+(e.code||e.message),'error')));
   unsub.push(onSnapshot(doc(db,'appConfig','categories'),s=>{const l=s.exists()&&s.data().list;adminCats=Array.isArray(l)&&l.length?l:null;syncCats()},()=>{}));
   unsub.push(onSnapshot(col(),{includeMetadataChanges:true},s=>{
-    const all=s.docs.map(d=>{const x=d.data();return {id:d.id,kind:x.kind==='fund'?'fund':'exp',date:x.date||'',amount:+x.amount||0,category:x.category||'Other',method:x.method||'',note:x.note||'',createdMs:x.createdMs||0}});
-    items=all.filter(x=>x.kind!=='fund');funds=all.filter(x=>x.kind==='fund');
+    const all=s.docs.map(d=>{const x=d.data();return {id:d.id,kind:['fund','dep','bazar'].includes(x.kind)?x.kind:'exp',date:x.date||'',amount:+x.amount||0,category:x.category||'Other',method:x.method||'',note:x.note||'',createdMs:x.createdMs||0}});
+    items=all.filter(x=>x.kind==='exp');funds=all.filter(x=>x.kind==='fund');if(!s.metadata.fromCache)moveOld(s.docs);
     pending=s.metadata.hasPendingWrites;fromCache=s.metadata.fromCache;gotFirst=true;
     netStatus();renderAll();
   },e=>say(tx('couldNotLoad')+' '+e.message,'bad')));
+  Object.entries(FOLDER).forEach(([kind,name])=>unsub.push(onSnapshot(collection(db,'users',uid,name),s=>{
+    const list=s.docs.map(d=>{const x=d.data();return {id:d.id,kind,date:x.date||'',amount:+x.amount||0,category:x.category||'',method:x.method||'',note:x.note||'',createdMs:x.createdMs||0}});
+    if(kind==='dep')deps=list;else bazars=list;
+    renderAll();
+  },e=>toast(tx('couldNotLoad')+' '+e.message,'error'))));
   unsub.push(onSnapshot(setRef(),s=>{
     const d=s.data()||{};
     settings={own:Array.isArray(d.categories)&&d.categories.length?d.categories:DEF_CATS.slice(),budget:+d.budget||0};
@@ -460,11 +485,18 @@ if(configured)onAuthStateChanged(auth,u=>{
   fromHash();
 });
 
+function moveOld(docs){
+  const old=docs.filter(d=>FOLDER[d.data().kind]).slice(0,200);if(!old.length)return;
+  const w=writeBatch(db);
+  old.forEach(d=>{w.set(refOf(d.data().kind,d.id),d.data());w.delete(d.ref)});
+  w.commit().catch(e=>toast(tx('saveFail')+' '+e.message,'error'));
+}
+
 /* ---------- navigation (hash routes work on any hosting) ---------- */
 const wide=matchMedia('(min-width:900px)');
 document.body.classList.toggle('side-open',wide.matches);
 $('burger').onclick=()=>document.body.classList.toggle('side-open');
-const VIEWS={dash:1,add:1,fund:1,hist:1,set:1};
+const VIEWS={dep:1,baz:1,dash:1,add:1,fund:1,hist:1,set:1};
 function show(v){
   if(!VIEWS[v])v='dash';
   if(v!=='add'&&editId!==null)resetForm();
@@ -475,7 +507,7 @@ function show(v){
   scrollTo(0,0);
 }
 const BASE=window.__BASE||'/';
-const PATHS={dash:'dashboard',add:'add-expense',fund:'add-balance',hist:'history',set:'settings'};
+const PATHS={dep:'deposits',baz:'mess-bazar',dash:'dashboard',add:'add-expense',fund:'add-balance',hist:'history',set:'settings'};
 const ROUTE_OF=Object.fromEntries(Object.entries(PATHS).map(([k,v])=>[v,k]));
 function routeNow(){const p=location.pathname.slice(BASE.length).replace(/\/+$/,'');return ROUTE_OF[p]||'dash'}
 function go(v){if(!PATHS[v])v='dash';const u=BASE+PATHS[v];if(location.pathname!==u)history.pushState(null,'',u);show(v)}
@@ -617,7 +649,7 @@ function fundView(){
 }
 
 /* ---------- render ---------- */
-function renderAll(){fillCats();dash();hist();fundView()}
+function renderAll(){extra();fillCats();dash();hist();fundView()}
 function dash(){
   if(!gotFirst){
     $('cards').replaceChildren(...[0,1,2,3].map(()=>{const d=el('div','card sk');d.append(el('span'),el('b'),el('small'));return d}));
@@ -704,7 +736,7 @@ function dlFile(text,name,type){
 const stampName=()=>new Date().toISOString().slice(0,10);
 $('dl').onclick=()=>{
   if(!gotFirst)return toast(tx('notLoaded'),'warning');
-  dlFile(JSON.stringify(items.concat(funds).map(({id,kind,date,amount,category,method,note,createdMs})=>({id,kind,date,amount,category,method,note,createdMs})),null,2),'Expenses_Backup_'+stampName()+'.json','application/json');
+  dlFile(JSON.stringify(items.concat(funds,deps,bazars).map(({id,kind,date,amount,category,method,note,createdMs})=>({id,kind,date,amount,category,method,note,createdMs})),null,2),'Expenses_Backup_'+stampName()+'.json','application/json');
   toast(tx('bkDone'),'success');
 };
 /* ---------- clear all data (server + device) ---------- */
@@ -715,9 +747,9 @@ $('wtype').oninput=()=>{$('wgo').disabled=$('wtype').value.trim().toUpperCase()!
 $('wipe').onclick=async()=>{
   if(!gotFirst)return toast(tx('notLoaded'),'warning');
   if(!navigator.onLine)return toast(tx('noNet'),'error');
-  const all=items.concat(funds);
+  const all=items.concat(funds,deps,bazars);
   if(!all.length)return toast(tx('wipeNone'),'info');
-  $('wmsg').textContent=tx('wipeMsg',items.length,funds.length);
+  $('wmsg').textContent=tx('wipeMsg',items.length,funds.length)+' '+tx('xWipe',deps.length,bazars.length);
   $('wtype').value='';$('wgo').disabled=true;$('wbk').checked=true;wd.returnValue='';
   const ok=await new Promise(r=>{wd.addEventListener('close',()=>r(wd.returnValue==='yes'),{once:true});wd.showModal()});
   if(!ok)return;
@@ -726,7 +758,7 @@ $('wipe').onclick=async()=>{
   try{
     for(let i=0;i<all.length;i+=400){
       const w=writeBatch(db);
-      all.slice(i,i+400).forEach(x=>w.delete(doc(db,'users',uid,'expenses',x.id)));
+      all.slice(i,i+400).forEach(x=>w.delete(refOf(x.kind,x.id)));
       await w.commit();
     }
     resetForm();fReset();toast(tx('wipeDone'),'success');
@@ -914,7 +946,7 @@ $('file').onchange=async e=>{
     try{
       for(let i=0;i<data.length;i+=400){
         const w=writeBatch(db);
-        data.slice(i,i+400).forEach(x=>w.set(doc(db,'users',uid,'expenses',String(x.id)),{...(x.kind==='fund'?{kind:'fund'}:{}),date:String(x.date),amount:+x.amount,category:x.category||'Other',method:x.method||'',note:x.note||'',createdMs:+x.createdMs||Date.now(),updatedAt:serverTimestamp()},{merge:true}));
+        data.slice(i,i+400).forEach(x=>w.set(refOf(x.kind,String(x.id)),{...(['fund','dep','bazar'].includes(x.kind)?{kind:x.kind}:{}),date:String(x.date),amount:+x.amount,category:x.category||'Other',method:x.method||'',note:x.note||'',createdMs:+x.createdMs||Date.now(),updatedAt:serverTimestamp()},{merge:true}));
         await w.commit();
       }
       box.replaceChildren();$('file').value='';toast(tx('restored'),'success');
@@ -923,6 +955,49 @@ $('file').onchange=async e=>{
 };
 
 if(!configured)document.body.classList.remove('has-side');
+
+/* ---------- deposits held for others + mess bazar (never part of the wallet) ---------- */
+Object.assign(T.en,{"dep": "Deposits", "depInfo": "Money others keep with you. Not counted in your wallet.", "depHdr": "Deposit / return", "baz": "Mess Bazar", "bazInfo": "Meal bazar total. Not counted in your wallet.", "bazHdr": "Add bazar", "xSave": "Save", "xList": "Entries", "xName": "Name", "xType": "Type", "xIn": "Received (deposit)", "xOut": "Returned / spent for them", "xFor": "Purpose / note", "xItems": "Items", "xHeld": "Total held now", "xMonth": "Bazar this month", "xAll": "Total bazar", "xEmpty": "No entries yet", "xDel": "Delete this entry?", "xSaved": "Saved",xWipe:(a,b)=>`Also ${a} deposit and ${b} bazar entries.`});
+Object.assign(T.bn,{"dep": "জমা টাকা", "depInfo": "অন্যরা আপনার কাছে যে টাকা রেখেছে। আপনার ওয়ালেটে যোগ হয় না।", "depHdr": "জমা / ফেরত", "baz": "মেস বাজার", "bazInfo": "মিলের বাজারের হিসাব। আপনার ওয়ালেট থেকে বাদ যায় না।", "bazHdr": "বাজার যোগ করুন", "xSave": "সেভ করুন", "xList": "হিসাবের তালিকা", "xName": "নাম", "xType": "ধরন", "xIn": "জমা নিলাম", "xOut": "ফেরত দিলাম / তার কাজে খরচ", "xFor": "কী জন্য / নোট", "xItems": "কী কী বাজার", "xHeld": "এখন মোট জমা আছে", "xMonth": "এই মাসের বাজার", "xAll": "সর্বমোট বাজার", "xEmpty": "এখনো কোনো হিসাব নেই", "xDel": "এই হিসাবটি মুছবেন?", "xSaved": "সেভ হয়েছে",xWipe:(a,b)=>`সাথে ${D(a)}টি জমা ও ${D(b)}টি বাজার হিসাব।`});
+var deps=[],bazars=[],xEd={dep:null,baz:null};
+const signed=x=>x.method==='out'?-x.amount:x.amount;
+function resetX(){['dep','baz'].forEach(v=>$(v+'F').reset())}
+['dep','baz'].forEach(v=>{
+  const f=$(v+'F');$(v+'Date').value=todayS();
+  f.onreset=()=>{xEd[v]=null;setTimeout(()=>$(v+'Date').value=todayS())};
+  f.onsubmit=e=>{
+    e.preventDefault();if(!uid)return;
+    const amount=Math.round((parseFloat($(v+'Amt').value)||0)*100)/100,date=$(v+'Date').value,name=v==='dep'?$('depName').value.trim():'Bazar';
+    if(!(amount>0))return toast(tx('badAmount'),'error');
+    if(!date||!name)return;
+    const old=xEd[v],id=old||v+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const data={kind:v==='dep'?'dep':'bazar',date,amount,category:name,method:v==='dep'?$('depType').value:'',note:$(v+'Note').value.trim(),updatedAt:serverTimestamp()};
+    if(!old){data.createdMs=Date.now();data.createdAt=serverTimestamp()}
+    setDoc(refOf(data.kind,id),data,{merge:true}).catch(x=>toast(tx('saveFail')+' '+x.message,'error'));
+    toast(tx('xSaved'),'success');f.reset();
+  };
+});
+$('bazMonth').value=todayS().slice(0,7);$('bazMonth').onchange=()=>extra();
+function xRow(v,x,cells){
+  const tr=el('tr');cells.forEach((c,i)=>tr.append(el('td',i===cells.length-1?'n':null,c)));
+  const td=el('td'),box=el('div','acts');
+  const btn=(icon,label,fn)=>{const b=el('button','sb');b.type='button';b.setAttribute('aria-label',label);b.append(el('i','fas '+icon));b.onclick=fn;box.append(b)};
+  btn('fa-pen','Edit',()=>{xEd[v]=x.id;$(v+'Date').value=x.date;$(v+'Amt').value=x.amount;$(v+'Note').value=x.note;if(v==='dep'){$('depName').value=x.category;$('depType').value=x.method||'in'}$(v+'F').scrollIntoView()});
+  btn('fa-trash','Delete',()=>{if(!confirm(tx('xDel')))return;if(xEd[v]===x.id)$(v+'F').reset();deleteDoc(refOf(x.kind,x.id)).catch(e=>toast(tx('delFail')+' '+e.message,'error'))});
+  td.append(box);tr.append(td);return tr;
+}
+function extra(){
+  const newest=a=>[...a].sort((p,q)=>q.date.localeCompare(p.date)||q.createdMs-p.createdMs);
+  const card=([t,v])=>{const c=el('div','card'+(v<0?' neg':''));c.append(el('span',null,t),el('b',null,fm(v)));return c};
+  const empty=n=>{const tr=el('tr'),td=el('td',null,tx('xEmpty'));td.colSpan=n;tr.append(td);return tr};
+  const people={};deps.forEach(x=>people[x.category]=Math.round(((people[x.category]||0)+signed(x))*100)/100);
+  $('depSum').replaceChildren(...[[tx('xHeld'),deps.reduce((t,x)=>t+signed(x),0)],...Object.entries(people)].map(card));
+  $('depNames').replaceChildren(...Object.keys(people).map(n=>new Option(n)));
+  $('depList').replaceChildren(...(deps.length?newest(deps).map(x=>xRow('dep',x,[D(x.date),x.category,x.note,(x.method==='out'?'− ':'+ ')+fm(x.amount)])):[empty(5)]));
+  const m=$('bazMonth').value,list=bazars.filter(x=>!m||x.date.startsWith(m));
+  $('bazSum').replaceChildren(...[[tx('xMonth')+(m?' ('+D(m)+')':''),sum(list)],[tx('xAll'),sum(bazars)]].map(card));
+  $('bazList').replaceChildren(...(list.length?newest(list).map(x=>xRow('baz',x,[D(x.date),x.note,fm(x.amount)])):[empty(4)]));
+}
 
 /* ---------- language toggle ---------- */
 $('lang').onclick=$('lang2').onclick=()=>{

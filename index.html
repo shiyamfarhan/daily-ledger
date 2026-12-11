@@ -258,7 +258,7 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
     <div class="cards" id="bazSum" style="margin-bottom:12px"></div>
     <form class="panel" id="bazF" autocomplete="off" style="margin-bottom:12px"><div class="ph" data-i18n="bazHdr"></div><div class="pb grid"><div class="g"><label for="bazDate" data-i18n="th_date">Date</label><input id="bazDate" type="date" required></div><div class="g"><label for="bazAmt" data-i18n="lbl_amount">Amount (BDT)</label><input id="bazAmt" type="number" inputmode="decimal" min="0.01" step="any" required></div><div class="g full"><label for="bazNote" data-i18n="xItems">Items</label><input id="bazNote" maxlength="300"></div>
       <div class="actions"><button type="reset" class="btn" data-i18n="cancel">Cancel</button><button class="btn" data-i18n="xSave">Save</button></div></div></form>
-    <div class="panel"><div class="ph" data-i18n="xList"></div><div class="pb"><div class="g"><label for="bazMonth" data-i18n="month">Month</label><input id="bazMonth" type="month"></div><div class="tw"><table><thead><tr><th data-i18n="th_date"></th><th data-i18n="xItems"></th><th data-i18n="th_amount"></th><th data-i18n="th_actions"></th></tr></thead><tbody id="bazList"></tbody></table></div></div></div>
+    <div class="panel"><div class="ph" data-i18n="xList"></div><div class="pb"><div class="g"><label for="bazMonth" data-i18n="month">Month</label><input id="bazMonth" type="month"></div><div class="actions"><button type="button" class="btn" id="bazPrint" data-i18n="xPrint">Print list (PDF)</button></div><div class="tw"><table><thead><tr><th data-i18n="th_date"></th><th data-i18n="xItems"></th><th data-i18n="th_amount"></th><th data-i18n="th_actions"></th></tr></thead><tbody id="bazList"></tbody></table></div></div></div>
   </section>
 
   <!-- History -->
@@ -306,13 +306,13 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
 
 <dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct" data-i18n="dlgTitle">Delete Expense</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div></div><div class="mf"><button type="button" class="btn" data-v="no" data-i18n="cancel">Cancel</button><button type="button" class="btn dng" data-v="yes" data-i18n="del">Delete</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
-<footer>© 2026 Daily Ledger<br>Powered by <a href="https://wa.me/8801319362189" target="_blank" rel="noopener" style="font-weight:600;color:var(--link);text-decoration:none">Farhan Tanzid Shiyam</a><br><small style="opacity:.55">v2026.12.11-9</small></footer>
+<footer>© 2026 Daily Ledger<br>Powered by <a href="https://wa.me/8801319362189" target="_blank" rel="noopener" style="font-weight:600;color:var(--link);text-decoration:none">Farhan Tanzid Shiyam</a><br><small style="opacity:.55">v2026.12.11-10</small></footer>
 </main>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,setDoc,deleteDoc,writeBatch,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,getDoc,setDoc,deleteDoc,writeBatch,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 /* ========= 1) PUT YOUR FIREBASE CONFIG HERE ========= */
 const firebaseConfig={
@@ -998,6 +998,55 @@ function extra(){
   $('bazSum').replaceChildren(...[[tx('xMonth')+(m?' ('+D(m)+')':''),sum(list)],[tx('xAll'),sum(bazars)]].map(card));
   $('bazList').replaceChildren(...(list.length?newest(list).map(x=>xRow('baz',x,[D(x.date),x.note,fm(x.amount)])):[empty(4)]));
 }
+
+/* ---------- mess bazar: printable PDF + QR to a view-only online copy ---------- */
+const SITE='https://shiyamfarhan.github.io/daily-ledger/';
+const waitFor=p=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),8000))]);
+async function shareBazar(month,list){
+  if(!navigator.onLine)throw new Error(tx('noNet'));
+  const key=month||'all',mref=doc(db,'users',uid,'meta','share');
+  let id=((await waitFor(getDoc(mref))).data()||{})[key];
+  if(!id){id=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');await waitFor(setDoc(mref,{[key]:id},{merge:true}))}
+  const json=JSON.stringify({month,rows:list.map(x=>[x.date,x.note,x.amount])});
+  await waitFor(setDoc(doc(db,'publicBazar',id),{owner:uid,json,updatedAt:serverTimestamp()}));
+  return SITE+'bazar.html?id='+id;
+}
+const loadQr=()=>window.qrcode?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+$('bazPrint').onclick=async()=>{
+  const m=$('bazMonth').value,list=bazars.filter(x=>!m||x.date.startsWith(m)).sort((a,b)=>a.date.localeCompare(b.date)||a.createdMs-b.createdMs);
+  if(!list.length)return toast(tx('xEmpty'),'info');
+  const btn=$('bazPrint');btn.disabled=true;btn.classList.add('busy');
+  try{
+    let qr=null;
+    try{const url=await shareBazar(m,list);await waitFor(loadQr());qr=window.qrcode(0,'M');qr.addData(url);qr.make()}
+    catch(e){qr=null;toast(tx('xNoQr')+' '+(e.code||e.message||''),'warning',8000)}
+    await document.fonts.ready;
+    const W=1240,H=1754,pages=[];let c,g,y;
+    const put=(t,x,yy,size,bold,right)=>{g.font=(bold?'700 ':'400 ')+size+'px "Hind Siliguri","Noto Sans Bengali",sans-serif';g.textAlign=right?'right':'left';g.fillStyle='#1f2328';g.fillText(t,x,yy)};
+    const line=yy=>{g.fillStyle='#d0d7de';g.fillRect(80,yy,W-160,2)};
+    const page=()=>{c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);pages.push(c);y=100};
+    const head=()=>{put(tx('th_date'),80,y,24,true);put(tx('xItems'),300,y,24,true);put(tx('th_amount'),W-80,y,24,true,true);line(y+16);y+=60};
+    page();
+    put(tx('baz'),80,120,48,true);put(m?D(m):tx('xAll'),80,175,28);put(tx('xAll')+': '+fm(sum(list)),80,235,34,true);
+    if(qr){const n=qr.getModuleCount(),s=Math.floor(240/n),x0=W-80-n*s;g.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qr.isDark(r,k))g.fillRect(x0+k*s,70+r*s,s,s);put(tx('xScan'),W-80,345,22,false,true)}
+    y=410;head();
+    list.forEach(x=>{
+      g.font='400 24px "Hind Siliguri","Noto Sans Bengali",sans-serif';
+      const lines=[''];Array.from((x.note||'-').replace(/\s+/g,' ')).forEach(ch=>{const i=lines.length-1;if(g.measureText(lines[i]+ch).width>620){const cut=lines[i].lastIndexOf(' ');if(cut>0){const rest=lines[i].slice(cut+1);lines[i]=lines[i].slice(0,cut);lines.push(rest+ch)}else lines.push(ch)}else lines[i]+=ch});
+      if(y+lines.length*36>H-140){page();head()}
+      put(D(x.date),80,y,24);put(fm(x.amount),W-80,y,24,false,true);
+      lines.forEach(t=>{put(t,300,y,24);y+=36});
+      line(y-18);y+=24;
+    });
+    put(tx('xAll')+': '+fm(sum(list)),W-80,y+20,30,true,true);
+    const jpgs=pages.map(p=>Uint8Array.from(atob(p.toDataURL('image/jpeg',.92).split(',')[1]),ch=>ch.charCodeAt(0)));
+    dlFile(buildPdf(jpgs,W,H),'Mess_Bazar_'+(m||'All')+'.pdf','application/pdf');
+    toast(tx('pdfDone'),'success');
+  }catch(e){toast(tx('pdfFail')+' '+(e.message||e),'error')}
+  btn.disabled=false;btn.classList.remove('busy');
+};
+Object.assign(T.en,{xPrint:'Print list (PDF)',xScan:'Scan to view online',xNoQr:'PDF made without QR:'});
+Object.assign(T.bn,{xPrint:'লিস্ট প্রিন্ট (PDF)',xScan:'অনলাইনে দেখতে স্ক্যান করুন',xNoQr:'QR ছাড়া PDF হয়েছে:'});
 
 /* ---------- language toggle ---------- */
 $('lang').onclick=$('lang2').onclick=()=>{

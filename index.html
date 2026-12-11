@@ -263,7 +263,7 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
       <div class="ph"><i class="fas fa-gear"></i><span data-i18n="setHdr">Settings</span></div>
       <div class="pb grid">
         <div class="g"><label for="budget" data-i18n="budgetLbl">Monthly Budget (BDT, 0 = off)</label><input id="budget" type="number" inputmode="numeric" min="0" step="1"></div>
-        <div class="g full"><label data-i18n="catsLbl">Categories</label><div id="catsView" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px"></div><p style="margin:10px 0 0;font-size:13px;color:var(--muted)"><span data-i18n="catsAdmin"></span> <a id="adminLink" href="#" style="display:none;font-weight:600;color:var(--link);text-decoration:none" data-i18n="adminOpen"></a></p></div>
+        <div class="g full"><label data-i18n="catsLbl">Categories</label><div id="catsView" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px"></div><p style="margin:10px 0 0;font-size:13px;color:var(--muted)"><span data-i18n="catsAdmin"></span> <a id="adminLink" href="https://shiyamfarhan.github.io/admin-daily-ledger/" style="font-weight:600;color:var(--link);text-decoration:none" data-i18n="adminOpen"></a></p></div>
         <div class="actions"><button type="button" class="btn" id="saveSet" data-i18n="saveSet">Save Settings</button></div>
       </div>
     </div>
@@ -288,7 +288,7 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
 
 <dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct" data-i18n="dlgTitle">Delete Expense</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div></div><div class="mf"><button type="button" class="btn" data-v="no" data-i18n="cancel">Cancel</button><button type="button" class="btn dng" data-v="yes" data-i18n="del">Delete</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
-<footer>© 2026 Daily Ledger<br>Powered by <a href="https://wa.me/8801319362189" target="_blank" rel="noopener" style="font-weight:600;color:var(--link);text-decoration:none">Farhan Tanzid Shiyam</a><br><small style="opacity:.55">v2026.12.11-6</small></footer>
+<footer>© 2026 Daily Ledger<br>Powered by <a href="https://wa.me/8801319362189" target="_blank" rel="noopener" style="font-weight:600;color:var(--link);text-decoration:none">Farhan Tanzid Shiyam</a><br><small style="opacity:.55">v2026.12.11-7</small></footer>
 </main>
 
 <script type="module">
@@ -592,7 +592,6 @@ function applyFlags(){
   document.querySelectorAll('[data-go=fund]').forEach(x=>x.style.display=d(flags.balance));
   $('wipe').closest('.panel').style.display=d(flags.wipe);$('pdf').style.display=d(flags.pdf);
   if(!flags.balance&&$('app').dataset.v==='fund')go('dash');
-  const al=$('adminLink');al.href=flags.adminUrl||'#';al.style.display=flags.adminUrl?'inline':'none';
   renderAll();
 }
 function fundView(){

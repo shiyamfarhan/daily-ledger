@@ -5,7 +5,7 @@
 <script>
 (function(){
   var p=new URLSearchParams(location.search).get('p');
-  var base=location.pathname.replace(/(?:index\.html|dashboard|add-expense|add-balance|history|settings|deposits|mess-bazar)\/?$/,'');
+  var base=location.pathname.replace(/(?:index\.html|dashboard|add-expense|add-balance|history|settings|deposits|meal-bazar)\/?$/,'');
   if(base.slice(-1)!=='/')base+='/';
   window.__BASE=base;
   try{localStorage.setItem('ledger-base',base)}catch(e){}
@@ -175,7 +175,7 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
   <button type="button" class="nav" data-go="fund" data-i18n-title="fund" title="Add Balance"><i class="fas fa-hand-holding-dollar"></i><span data-i18n="fund">Add Balance</span></button>
   <button type="button" class="nav" data-go="hist" data-i18n-title="hist" title="History"><i class="fas fa-list"></i><span data-i18n="hist">History</span></button>
   <button type="button" class="nav" data-go="dep" data-i18n-title="dep" title="Deposits"><i class="fas fa-piggy-bank"></i><span data-i18n="dep">Deposits</span></button>
-  <button type="button" class="nav" data-go="baz" data-i18n-title="baz" title="Mess Bazar"><i class="fas fa-basket-shopping"></i><span data-i18n="baz">Mess Bazar</span></button>
+  <button type="button" class="nav" data-go="baz" data-i18n-title="baz" title="Meal Bazar"><i class="fas fa-basket-shopping"></i><span data-i18n="baz">Meal Bazar</span></button>
   <button type="button" class="nav" data-go="set" data-i18n-title="set" title="Settings & Backup"><i class="fas fa-gear"></i><span data-i18n="set">Settings &amp; Backup</span></button>
   <div class="bot">
     <button type="button" class="nav" id="inst" data-i18n-title="install" title="Install app"><i class="fas fa-download"></i><span data-i18n="install">Install app</span></button>
@@ -306,7 +306,7 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
 
 <dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct" data-i18n="dlgTitle">Delete Expense</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div></div><div class="mf"><button type="button" class="btn" data-v="no" data-i18n="cancel">Cancel</button><button type="button" class="btn dng" data-v="yes" data-i18n="del">Delete</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
-<footer>© 2026 Daily Ledger<br>Powered by <a href="https://wa.me/8801319362189" target="_blank" rel="noopener" style="font-weight:600;color:var(--link);text-decoration:none">Farhan Tanzid Shiyam</a><br><small style="opacity:.55">v2026.12.11-13</small></footer>
+<footer>© 2026 Daily Ledger<br>Powered by <a href="https://wa.me/8801319362189" target="_blank" rel="noopener" style="font-weight:600;color:var(--link);text-decoration:none">Farhan Tanzid Shiyam</a><br><small style="opacity:.55">v2026.12.11-14</small></footer>
 </main>
 
 <script type="module">
@@ -507,7 +507,7 @@ function show(v){
   scrollTo(0,0);
 }
 const BASE=window.__BASE||'/';
-const PATHS={dep:'deposits',baz:'mess-bazar',dash:'dashboard',add:'add-expense',fund:'add-balance',hist:'history',set:'settings'};
+const PATHS={dep:'deposits',baz:'meal-bazar',dash:'dashboard',add:'add-expense',fund:'add-balance',hist:'history',set:'settings'};
 const ROUTE_OF=Object.fromEntries(Object.entries(PATHS).map(([k,v])=>[v,k]));
 function routeNow(){const p=location.pathname.slice(BASE.length).replace(/\/+$/,'');return ROUTE_OF[p]||'dash'}
 function go(v){if(!PATHS[v])v='dash';const u=BASE+PATHS[v];if(location.pathname!==u)history.pushState(null,'',u);show(v)}
@@ -957,9 +957,9 @@ $('file').onchange=async e=>{
 
 if(!configured)document.body.classList.remove('has-side');
 
-/* ---------- deposits held for others + mess bazar (never part of the wallet) ---------- */
-Object.assign(T.en,{"dep": "Deposits", "depInfo": "Money others keep with you. Not counted in your wallet.", "depHdr": "Deposit / return", "baz": "Mess Bazar", "bazInfo": "Meal bazar total. Not counted in your wallet.", "bazHdr": "Add bazar", "xSave": "Save", "xList": "Entries", "xName": "Name", "xType": "Type", "xIn": "Received (deposit)", "xOut": "Returned / spent for them", "xFor": "Purpose / note", "xItems": "Items", "xHeld": "Total held now", "xMonth": "Bazar this month", "xAll": "Total bazar", "xEmpty": "No entries yet", "xDel": "Delete this entry?", "xSaved": "Saved",xWipe:(a,b)=>`Also ${a} deposit and ${b} bazar entries.`});
-Object.assign(T.bn,{"dep": "জমা টাকা", "depInfo": "অন্যরা আপনার কাছে যে টাকা রেখেছে। আপনার ওয়ালেটে যোগ হয় না।", "depHdr": "জমা / ফেরত", "baz": "মেস বাজার", "bazInfo": "মিলের বাজারের হিসাব। আপনার ওয়ালেট থেকে বাদ যায় না।", "bazHdr": "বাজার যোগ করুন", "xSave": "সেভ করুন", "xList": "হিসাবের তালিকা", "xName": "নাম", "xType": "ধরন", "xIn": "জমা নিলাম", "xOut": "ফেরত দিলাম / তার কাজে খরচ", "xFor": "কী জন্য / নোট", "xItems": "কী কী বাজার", "xHeld": "এখন মোট জমা আছে", "xMonth": "এই মাসের বাজার", "xAll": "সর্বমোট বাজার", "xEmpty": "এখনো কোনো হিসাব নেই", "xDel": "এই হিসাবটি মুছবেন?", "xSaved": "সেভ হয়েছে",xWipe:(a,b)=>`সাথে ${D(a)}টি জমা ও ${D(b)}টি বাজার হিসাব।`});
+/* ---------- deposits held for others + meal bazar (never part of the wallet) ---------- */
+Object.assign(T.en,{"dep": "Deposits", "depInfo": "Money others keep with you. Not counted in your wallet.", "depHdr": "Deposit / return", "baz": "Meal Bazar", "bazInfo": "Meal bazar total. Not counted in your wallet.", "bazHdr": "Add bazar", "xSave": "Save", "xList": "Entries", "xName": "Name", "xType": "Type", "xIn": "Received (deposit)", "xOut": "Returned / spent for them", "xFor": "Purpose / note", "xItems": "Items", "xHeld": "Total held now", "xMonth": "Bazar this month", "xAll": "Total bazar", "xEmpty": "No entries yet", "xDel": "Delete this entry?", "xSaved": "Saved",xWipe:(a,b)=>`Also ${a} deposit and ${b} bazar entries.`});
+Object.assign(T.bn,{"dep": "জমা টাকা", "depInfo": "অন্যরা আপনার কাছে যে টাকা রেখেছে। আপনার ওয়ালেটে যোগ হয় না।", "depHdr": "জমা / ফেরত", "baz": "মিল বাজার", "bazInfo": "মিলের বাজারের হিসাব। আপনার ওয়ালেট থেকে বাদ যায় না।", "bazHdr": "বাজার যোগ করুন", "xSave": "সেভ করুন", "xList": "হিসাবের তালিকা", "xName": "নাম", "xType": "ধরন", "xIn": "জমা নিলাম", "xOut": "ফেরত দিলাম / তার কাজে খরচ", "xFor": "কী জন্য / নোট", "xItems": "কী কী বাজার", "xHeld": "এখন মোট জমা আছে", "xMonth": "এই মাসের বাজার", "xAll": "সর্বমোট বাজার", "xEmpty": "এখনো কোনো হিসাব নেই", "xDel": "এই হিসাবটি মুছবেন?", "xSaved": "সেভ হয়েছে",xWipe:(a,b)=>`সাথে ${D(a)}টি জমা ও ${D(b)}টি বাজার হিসাব।`});
 var deps=[],bazars=[],xEd={dep:null,baz:null};
 const signed=x=>x.method==='out'?-x.amount:x.amount;
 function resetX(){['dep','baz'].forEach(v=>$(v+'F').reset())}
@@ -1000,7 +1000,7 @@ function extra(){
   $('bazList').replaceChildren(...(list.length?newest(list).map(x=>xRow('baz',x,[D(x.date),x.note,fm(x.amount)])):[empty(4)]));
 }
 
-/* ---------- mess bazar: printable PDF + QR to a view-only online copy ---------- */
+/* ---------- meal bazar: printable PDF + QR to a view-only online copy ---------- */
 const SITE='https://shiyamfarhan.github.io/daily-ledger/';
 const waitFor=p=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),8000))]);
 async function shareBazar(month,list){
@@ -1044,7 +1044,7 @@ $('bazPrint').onclick=async()=>{
     put(tx('xAll')+': '+fm(sum(list)),W-80,y+20,30,true,true);
     pages.forEach((p,i)=>{g=p.getContext('2d');line(H-90);if(url)put(url,80,H-48,18);put(tx('pdfPage',i+1,pages.length),W-80,H-48,22,false,true)});
     const jpgs=pages.map(p=>Uint8Array.from(atob(p.toDataURL('image/jpeg',.92).split(',')[1]),ch=>ch.charCodeAt(0)));
-    dlFile(buildPdf(jpgs,W,H,url),'Mess_Bazar_'+(m||'All')+'.pdf','application/pdf');
+    dlFile(buildPdf(jpgs,W,H,url),'Meal_Bazar_'+(m||'All')+'.pdf','application/pdf');
     toast(tx('pdfDone'),'success');
   }catch(e){toast(tx('pdfFail')+' '+(e.message||e),'error')}
   btn.disabled=false;btn.classList.remove('busy');

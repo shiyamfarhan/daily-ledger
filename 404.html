@@ -8,7 +8,7 @@
 <script>
 /* Sends a direct link such as /history to the app and keeps the clean address. */
 (function(){
-  var routes=['dashboard','add-expense','add-balance','history','settings','deposits','mess-bazar'];
+  var routes=['dashboard','add-expense','add-balance','history','settings','deposits','meal-bazar'];
   var segs=location.pathname.split('/'),idx=-1,base,route='',i;
   for(i=0;i<segs.length;i++){if(routes.indexOf(segs[i])>-1){idx=i;break}}
   if(idx>-1){base=segs.slice(0,idx).join('/')+'/';route=segs[idx]}

@@ -171,6 +171,7 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
   <button type="button" class="nav" data-go="fund" data-i18n-title="fund" title="Add Balance"><i class="fas fa-hand-holding-dollar"></i><span data-i18n="fund">Add Balance</span></button>
   <button type="button" class="nav" data-go="hist" data-i18n-title="hist" title="History"><i class="fas fa-list"></i><span data-i18n="hist">History</span></button>
   <button type="button" class="nav" data-go="set" data-i18n-title="set" title="Settings & Backup"><i class="fas fa-gear"></i><span data-i18n="set">Settings &amp; Backup</span></button>
+  <a class="nav" id="adminLink" href="#" target="_blank" rel="noopener" style="display:none;text-decoration:none" data-i18n-title="adminLink" title="Admin Panel"><i class="fas fa-user-shield"></i><span data-i18n="adminLink">Admin Panel</span></a>
   <div class="bot">
     <button type="button" class="nav" id="inst" data-i18n-title="install" title="Install app"><i class="fas fa-download"></i><span data-i18n="install">Install app</span></button>
     <button type="button" class="nav" id="theme" title="Dark mode"><i class="fas fa-moon" id="themeI"></i><span id="themeTxt">Dark mode</span></button>
@@ -259,7 +260,7 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
       <div class="ph"><i class="fas fa-gear"></i><span data-i18n="setHdr">Settings</span></div>
       <div class="pb grid">
         <div class="g"><label for="budget" data-i18n="budgetLbl">Monthly Budget (BDT, 0 = off)</label><input id="budget" type="number" inputmode="numeric" min="0" step="1"></div>
-        <div class="g full"><label for="cats_in" data-i18n="catsLbl">Categories (one per line)</label><textarea id="cats_in" rows="8"></textarea></div>
+        <div class="g full"><label for="cats_in" data-i18n="catsLbl">Categories (one per line)</label><textarea id="cats_in" rows="8"></textarea><small id="catsNote" data-i18n="catsAdmin" style="display:none;color:var(--muted);margin-top:4px"></small></div>
         <div class="actions"><button type="button" class="btn" id="saveSet" data-i18n="saveSet">Save Settings</button></div>
       </div>
     </div>
@@ -308,7 +309,7 @@ const configured=!Object.values(firebaseConfig).some(v=>String(v).startsWith('YO
 $('cfgNote').hidden=configured;
 
 const DEF_CATS=['Food','Transport','Groceries','Bills','Rent','Shopping','Health','Education','Entertainment','Other'];
-let flags={balance:true,runway:true,wipe:true,pdf:true},items=[],funds=[],settings={categories:DEF_CATS.slice(),budget:0},editId=null,unsub=[],uid=null,db,auth;
+let adminCats=null,flags={balance:true,runway:true,wipe:true,pdf:true},items=[],funds=[],settings={own:DEF_CATS.slice(),categories:DEF_CATS.slice(),budget:0},editId=null,unsub=[],uid=null,db,auth;
 let page=1,sortBy='date',dir=-1,pending=false,fromCache=true,gotFirst=false;
 
 /* ---------- language ---------- */
@@ -316,7 +317,7 @@ let lang='en';try{lang=localStorage.getItem('ledger-lang')==='bn'?'bn':'en'}catc
 function D(v){v=String(v);return lang==='bn'?v.replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):v}
 let fEdit=null;
 const T={
-en:{themeDark:'Dark mode',themeLight:'Light mode',runway:'Balance Lasts',runDays:d=>`~${D(d)} days`,runLess:'Less than a day',runOut:'Balance finished',runAddMore:'Add balance to continue',runNoData:'No recent expenses',runSub:(a,n,dt)=>`Avg ${a}/day (last ${D(n)} days) · until ~${dt}`,wipeHdr:'Danger Zone',wipeInfo:'Permanently deletes every expense and balance entry from the server and this device, so you can start fresh. Categories and budget settings are kept.',wipeBtn:'Clear All Data',wipeTitle:'Clear All Data',wipeMsg:(a,b)=>`This will permanently delete ${D(a)} expenses and ${D(b)} balance entries. This cannot be undone.`,wipeBk:'Download a backup first (recommended)',wipeType:'Type DELETE to confirm',wipeGo:'Delete Everything',wipeDone:'All data cleared. You can start fresh.',wipeNone:'There is no data to clear.',fund:'Add Balance',fundTitle:'Add Balance',fundEditTitle:'Edit Balance',fundSave:'Save Balance',fundUpdate:'Update Balance',fundHist:'Balance History',ph_fnote:'e.g. Sent from home, weekly allowance',balance:'Balance',receivedS:x=>`${x} received in total`,fRecv:'Total Received',fSpent:'Total Spent',fAdded:'Balance added:',fUpdated:'Balance updated.',fDeleted:'Balance entry deleted.',fDlgTitle:'Delete Balance Entry',fDelQ1:'Are you sure you want to delete the balance entry ',noFund:'No balance added yet.',pdfRecv:'Received',pdfBal:'Balance',pdfUser:'User',pdfBtn:'Download PDF',pdfMonthLbl:'Report month (leave empty for all time)',pdfTitle:'Expense Report',pdfGen:'Generated',pdfTotal:'Total expense',pdfEntries:'Entries',pdfAvg:'Average per entry',pdfByCat:'By category',pdfAll:'All expenses',pdfTotalRow:'Total',pdfPage:(a,b)=>`Page ${D(a)} / ${D(b)}`,pdfDone:'PDF downloaded.',pdfFail:'PDF failed:',installHelp:'To install: open this page in Chrome, tap the ⋮ menu, then Install app. On iPhone use Safari: Share, then Add to Home Screen.',loginSub:'Sign in to continue',signin:'Sign in',email:'Email',password:'Password',forgot:'Forgot password',dash:'Dashboard',add:'Add Expense',hist:'History',set:'Settings & Backup',install:'Install app',signout:'Sign out',langTitle:'Change language',
+en:{adminLink:'Admin Panel',catsAdmin:'Categories are managed from the admin panel.',themeDark:'Dark mode',themeLight:'Light mode',runway:'Balance Lasts',runDays:d=>`~${D(d)} days`,runLess:'Less than a day',runOut:'Balance finished',runAddMore:'Add balance to continue',runNoData:'No recent expenses',runSub:(a,n,dt)=>`Avg ${a}/day (last ${D(n)} days) · until ~${dt}`,wipeHdr:'Danger Zone',wipeInfo:'Permanently deletes every expense and balance entry from the server and this device, so you can start fresh. Categories and budget settings are kept.',wipeBtn:'Clear All Data',wipeTitle:'Clear All Data',wipeMsg:(a,b)=>`This will permanently delete ${D(a)} expenses and ${D(b)} balance entries. This cannot be undone.`,wipeBk:'Download a backup first (recommended)',wipeType:'Type DELETE to confirm',wipeGo:'Delete Everything',wipeDone:'All data cleared. You can start fresh.',wipeNone:'There is no data to clear.',fund:'Add Balance',fundTitle:'Add Balance',fundEditTitle:'Edit Balance',fundSave:'Save Balance',fundUpdate:'Update Balance',fundHist:'Balance History',ph_fnote:'e.g. Sent from home, weekly allowance',balance:'Balance',receivedS:x=>`${x} received in total`,fRecv:'Total Received',fSpent:'Total Spent',fAdded:'Balance added:',fUpdated:'Balance updated.',fDeleted:'Balance entry deleted.',fDlgTitle:'Delete Balance Entry',fDelQ1:'Are you sure you want to delete the balance entry ',noFund:'No balance added yet.',pdfRecv:'Received',pdfBal:'Balance',pdfUser:'User',pdfBtn:'Download PDF',pdfMonthLbl:'Report month (leave empty for all time)',pdfTitle:'Expense Report',pdfGen:'Generated',pdfTotal:'Total expense',pdfEntries:'Entries',pdfAvg:'Average per entry',pdfByCat:'By category',pdfAll:'All expenses',pdfTotalRow:'Total',pdfPage:(a,b)=>`Page ${D(a)} / ${D(b)}`,pdfDone:'PDF downloaded.',pdfFail:'PDF failed:',installHelp:'To install: open this page in Chrome, tap the ⋮ menu, then Install app. On iPhone use Safari: Share, then Add to Home Screen.',loginSub:'Sign in to continue',signin:'Sign in',email:'Email',password:'Password',forgot:'Forgot password',dash:'Dashboard',add:'Add Expense',hist:'History',set:'Settings & Backup',install:'Install app',signout:'Sign out',langTitle:'Change language',
 budgetHdr:'Monthly Budget',last7:'Last 7 Days',catMonth:'This Month by Category',recent:'Recent Expenses',
 th_date:'Date',th_cat:'Category',th_note:'Note',th_method:'Method',th_amount:'Amount',th_actions:'Actions',
 addTitle:'Add New Expense',editTitle:'Edit Expense',lbl_amount:'Amount (BDT)',lbl_method:'Payment Method',ph_note:'e.g. Lunch, rickshaw fare…',
@@ -330,7 +331,7 @@ wrongCred:'Wrong email or password.',badEmail:'Invalid email address.',tooMany:'
 badAmount:'Enter a valid amount.',chooseDate:'Choose a date.',saveFail:'Save failed:',updated:'Expense updated.',added:'Expense added:',delFail:'Delete failed:',deleted:'Expense deleted.',atLeastCat:'Add at least one category.',setSaved:'Settings saved.',notLoaded:'Data is not loaded yet.',bkDone:'Backup downloaded.',noExport:'No expenses to export.',restored:'Backup restored.',restoreFail:'Restore failed:',invalidBk:'Invalid backup file.',
 found:n=>`Found ${D(n)} expenses.`,confirmRestore:'Confirm Restore',confirmMsg:n=>`Restore ${D(n)} expenses? Entries with the same ID are overwritten; others are kept.`,
 m_Cash:'Cash',m_bKash:'bKash',m_Nagad:'Nagad',m_Rocket:'Rocket',m_Card:'Card',m_Bank:'Bank',m_Other:'Other'},
-bn:{themeDark:'ডার্ক মোড',themeLight:'লাইট মোড',runway:'ব্যালেন্স কতদিন চলবে',runDays:d=>`প্রায় ${D(d)} দিন`,runLess:'একদিনও চলবে না',runOut:'ব্যালেন্স শেষ',runAddMore:'ব্যালেন্স যোগ করুন',runNoData:'সাম্প্রতিক খরচ নেই',runSub:(a,n,dt)=>`দৈনিক গড় ${a} (শেষ ${D(n)} দিন) · প্রায় ${dt} পর্যন্ত`,wipeHdr:'বিপজ্জনক এলাকা',wipeInfo:'সার্ভার ও এই ডিভাইস থেকে সব খরচ আর ব্যালেন্সের এন্ট্রি চিরতরে মুছে যাবে, যাতে নতুন করে শুরু করতে পারেন। ক্যাটাগরি ও বাজেট সেটিংস থেকে যাবে।',wipeBtn:'সব ডেটা মুছুন',wipeTitle:'সব ডেটা মুছুন',wipeMsg:(a,b)=>`${D(a)}টি খরচ আর ${D(b)}টি ব্যালেন্স এন্ট্রি চিরতরে মুছে যাবে। এটা আর ফেরানো যাবে না।`,wipeBk:'আগে ব্যাকআপ ডাউনলোড করুন (প্রস্তাবিত)',wipeType:'নিশ্চিত করতে DELETE লিখুন',wipeGo:'সব মুছে ফেলুন',wipeDone:'সব ডেটা মুছে গেছে। এখন নতুন করে শুরু করতে পারেন।',wipeNone:'মোছার মতো কোনো ডেটা নেই।',fund:'ব্যালেন্স যোগ',fundTitle:'ব্যালেন্স যোগ করুন',fundEditTitle:'ব্যালেন্স সম্পাদনা',fundSave:'ব্যালেন্স সেভ করুন',fundUpdate:'ব্যালেন্স আপডেট করুন',fundHist:'ব্যালেন্সের ইতিহাস',ph_fnote:'যেমন: বাসা থেকে পাঠানো, সাপ্তাহিক টাকা',balance:'বর্তমান ব্যালেন্স',receivedS:x=>`মোট পেয়েছেন ${x}`,fRecv:'মোট পেয়েছেন',fSpent:'মোট খরচ',fAdded:'ব্যালেন্স যোগ হয়েছে:',fUpdated:'ব্যালেন্স আপডেট হয়েছে।',fDeleted:'ব্যালেন্স এন্ট্রি মুছে ফেলা হয়েছে।',fDlgTitle:'ব্যালেন্স এন্ট্রি মুছুন',fDelQ1:'আপনি কি নিশ্চিত যে ব্যালেন্স এন্ট্রি ',noFund:'এখনও কোনো ব্যালেন্স যোগ করা হয়নি।',pdfRecv:'পাওয়া টাকা',pdfBal:'ব্যালেন্স',c_Balance:'ব্যালেন্স',pdfUser:'ইউজার',pdfBtn:'PDF ডাউনলোড',pdfMonthLbl:'রিপোর্টের মাস (খালি রাখলে সব সময়ের)',pdfTitle:'খরচের রিপোর্ট',pdfGen:'তৈরির তারিখ',pdfTotal:'মোট খরচ',pdfEntries:'এন্ট্রি',pdfAvg:'প্রতি এন্ট্রিতে গড়',pdfByCat:'ক্যাটাগরি অনুযায়ী',pdfAll:'সব খরচ',pdfTotalRow:'মোট',pdfPage:(a,b)=>`পৃষ্ঠা ${D(a)} / ${D(b)}`,pdfDone:'PDF ডাউনলোড হয়েছে।',pdfFail:'PDF তৈরি ব্যর্থ:',installHelp:'ইন্সটল করতে: এই পেজ Chrome-এ খুলে ⋮ মেনু থেকে Install app চাপুন। iPhone-এ Safari-তে Share → Add to Home Screen চাপুন।',loginSub:'চালিয়ে যেতে লগইন করুন',signin:'লগইন',email:'ইমেইল',password:'পাসওয়ার্ড',forgot:'পাসওয়ার্ড ভুলে গেছেন?',dash:'ড্যাশবোর্ড',add:'খরচ যোগ করুন',hist:'খরচের তালিকা',set:'সেটিংস ও ব্যাকআপ',install:'অ্যাপ ইন্সটল করুন',signout:'লগআউট',langTitle:'ভাষা বদলান',
+bn:{adminLink:'অ্যাডমিন প্যানেল',catsAdmin:'ক্যাটাগরি অ্যাডমিন প্যানেল থেকে নিয়ন্ত্রিত হয়।',themeDark:'ডার্ক মোড',themeLight:'লাইট মোড',runway:'ব্যালেন্স কতদিন চলবে',runDays:d=>`প্রায় ${D(d)} দিন`,runLess:'একদিনও চলবে না',runOut:'ব্যালেন্স শেষ',runAddMore:'ব্যালেন্স যোগ করুন',runNoData:'সাম্প্রতিক খরচ নেই',runSub:(a,n,dt)=>`দৈনিক গড় ${a} (শেষ ${D(n)} দিন) · প্রায় ${dt} পর্যন্ত`,wipeHdr:'বিপজ্জনক এলাকা',wipeInfo:'সার্ভার ও এই ডিভাইস থেকে সব খরচ আর ব্যালেন্সের এন্ট্রি চিরতরে মুছে যাবে, যাতে নতুন করে শুরু করতে পারেন। ক্যাটাগরি ও বাজেট সেটিংস থেকে যাবে।',wipeBtn:'সব ডেটা মুছুন',wipeTitle:'সব ডেটা মুছুন',wipeMsg:(a,b)=>`${D(a)}টি খরচ আর ${D(b)}টি ব্যালেন্স এন্ট্রি চিরতরে মুছে যাবে। এটা আর ফেরানো যাবে না।`,wipeBk:'আগে ব্যাকআপ ডাউনলোড করুন (প্রস্তাবিত)',wipeType:'নিশ্চিত করতে DELETE লিখুন',wipeGo:'সব মুছে ফেলুন',wipeDone:'সব ডেটা মুছে গেছে। এখন নতুন করে শুরু করতে পারেন।',wipeNone:'মোছার মতো কোনো ডেটা নেই।',fund:'ব্যালেন্স যোগ',fundTitle:'ব্যালেন্স যোগ করুন',fundEditTitle:'ব্যালেন্স সম্পাদনা',fundSave:'ব্যালেন্স সেভ করুন',fundUpdate:'ব্যালেন্স আপডেট করুন',fundHist:'ব্যালেন্সের ইতিহাস',ph_fnote:'যেমন: বাসা থেকে পাঠানো, সাপ্তাহিক টাকা',balance:'বর্তমান ব্যালেন্স',receivedS:x=>`মোট পেয়েছেন ${x}`,fRecv:'মোট পেয়েছেন',fSpent:'মোট খরচ',fAdded:'ব্যালেন্স যোগ হয়েছে:',fUpdated:'ব্যালেন্স আপডেট হয়েছে।',fDeleted:'ব্যালেন্স এন্ট্রি মুছে ফেলা হয়েছে।',fDlgTitle:'ব্যালেন্স এন্ট্রি মুছুন',fDelQ1:'আপনি কি নিশ্চিত যে ব্যালেন্স এন্ট্রি ',noFund:'এখনও কোনো ব্যালেন্স যোগ করা হয়নি।',pdfRecv:'পাওয়া টাকা',pdfBal:'ব্যালেন্স',c_Balance:'ব্যালেন্স',pdfUser:'ইউজার',pdfBtn:'PDF ডাউনলোড',pdfMonthLbl:'রিপোর্টের মাস (খালি রাখলে সব সময়ের)',pdfTitle:'খরচের রিপোর্ট',pdfGen:'তৈরির তারিখ',pdfTotal:'মোট খরচ',pdfEntries:'এন্ট্রি',pdfAvg:'প্রতি এন্ট্রিতে গড়',pdfByCat:'ক্যাটাগরি অনুযায়ী',pdfAll:'সব খরচ',pdfTotalRow:'মোট',pdfPage:(a,b)=>`পৃষ্ঠা ${D(a)} / ${D(b)}`,pdfDone:'PDF ডাউনলোড হয়েছে।',pdfFail:'PDF তৈরি ব্যর্থ:',installHelp:'ইন্সটল করতে: এই পেজ Chrome-এ খুলে ⋮ মেনু থেকে Install app চাপুন। iPhone-এ Safari-তে Share → Add to Home Screen চাপুন।',loginSub:'চালিয়ে যেতে লগইন করুন',signin:'লগইন',email:'ইমেইল',password:'পাসওয়ার্ড',forgot:'পাসওয়ার্ড ভুলে গেছেন?',dash:'ড্যাশবোর্ড',add:'খরচ যোগ করুন',hist:'খরচের তালিকা',set:'সেটিংস ও ব্যাকআপ',install:'অ্যাপ ইন্সটল করুন',signout:'লগআউট',langTitle:'ভাষা বদলান',
 budgetHdr:'মাসিক বাজেট',last7:'শেষ ৭ দিন',catMonth:'এই মাসের ক্যাটাগরি অনুযায়ী খরচ',recent:'সাম্প্রতিক খরচ',
 th_date:'তারিখ',th_cat:'ক্যাটাগরি',th_note:'নোট',th_method:'মাধ্যম',th_amount:'পরিমাণ',th_actions:'অ্যাকশন',
 addTitle:'নতুন খরচ যোগ করুন',editTitle:'খরচ সম্পাদনা করুন',lbl_amount:'পরিমাণ (BDT)',lbl_method:'পেমেন্ট মাধ্যম',ph_note:'যেমন: দুপুরের খাবার, রিকশা ভাড়া…',
@@ -441,6 +442,7 @@ if(configured)onAuthStateChanged(auth,u=>{
   say(tx('connecting'));
   renderAll();
   unsub.push(onSnapshot(doc(db,'appConfig','features'),s=>{flags=Object.assign({balance:true,runway:true,wipe:true,pdf:true},s.exists()?s.data():{});applyFlags()},()=>{}));
+  unsub.push(onSnapshot(doc(db,'appConfig','categories'),s=>{const l=s.exists()&&s.data().list;adminCats=Array.isArray(l)&&l.length?l:null;syncCats()},()=>{}));
   unsub.push(onSnapshot(col(),{includeMetadataChanges:true},s=>{
     const all=s.docs.map(d=>{const x=d.data();return {id:d.id,kind:x.kind==='fund'?'fund':'exp',date:x.date||'',amount:+x.amount||0,category:x.category||'Other',method:x.method||'',note:x.note||'',createdMs:x.createdMs||0}});
     items=all.filter(x=>x.kind!=='fund');funds=all.filter(x=>x.kind==='fund');
@@ -449,8 +451,8 @@ if(configured)onAuthStateChanged(auth,u=>{
   },e=>say(tx('couldNotLoad')+' '+e.message,'bad')));
   unsub.push(onSnapshot(setRef(),s=>{
     const d=s.data()||{};
-    settings={categories:Array.isArray(d.categories)&&d.categories.length?d.categories:DEF_CATS.slice(),budget:+d.budget||0};
-    fillSettings();renderAll();
+    settings={own:Array.isArray(d.categories)&&d.categories.length?d.categories:DEF_CATS.slice(),budget:+d.budget||0};
+    syncCats();
   },()=>{}));
   fromHash();
 });
@@ -587,6 +589,7 @@ function applyFlags(){
   document.querySelectorAll('[data-go=fund]').forEach(x=>x.style.display=d(flags.balance));
   $('wipe').closest('.panel').style.display=d(flags.wipe);$('pdf').style.display=d(flags.pdf);
   if(!flags.balance&&$('app').dataset.v==='fund')go('dash');
+  const al=$('adminLink');al.href=flags.adminUrl||'#';al.style.display=(flags.adminUid&&flags.adminUid===uid&&flags.adminUrl)?'':'none';
   renderAll();
 }
 function fundView(){
@@ -681,12 +684,14 @@ $('prev').onclick=()=>{page--;hist()};$('next').onclick=()=>{page++;hist()};
 $('head').onclick=e=>{const k=e.target.dataset.s;if(!k)return;dir=k===sortBy?-dir:1;sortBy=k;page=1;hist()};
 
 /* ---------- settings ---------- */
+function syncCats(){settings.categories=adminCats||settings.own;fillSettings();renderAll()}
 function fillSettings(){
+  $('cats_in').disabled=!!adminCats;$('catsNote').style.display=adminCats?'block':'none';
   if(document.activeElement!==$('cats_in'))$('cats_in').value=settings.categories.join('\n');
   if(document.activeElement!==$('budget'))$('budget').value=settings.budget||'';
 }
 $('saveSet').onclick=()=>{
-  const cats=[...new Set($('cats_in').value.split('\n').map(s=>s.trim()).filter(Boolean))];
+  const cats=adminCats?settings.own:[...new Set($('cats_in').value.split('\n').map(s=>s.trim()).filter(Boolean))];
   if(!cats.length)return toast(tx('atLeastCat'),'error');
   const budget=Math.max(0,parseInt($('budget').value,10)||0);
   setDoc(setRef(),{categories:cats,budget,updatedAt:serverTimestamp()},{merge:true}).catch(e=>toast(tx('saveFail')+' '+e.message,'error'));

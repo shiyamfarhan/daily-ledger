@@ -306,7 +306,7 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
 
 <dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct" data-i18n="dlgTitle">Delete Expense</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div></div><div class="mf"><button type="button" class="btn" data-v="no" data-i18n="cancel">Cancel</button><button type="button" class="btn dng" data-v="yes" data-i18n="del">Delete</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
-<footer>© 2026 Daily Ledger<br>Powered by <a href="https://wa.me/8801319362189" target="_blank" rel="noopener" style="font-weight:600;color:var(--link);text-decoration:none">Farhan Tanzid Shiyam</a><br><small style="opacity:.55">v2026.12.11-10</small></footer>
+<footer>© 2026 Daily Ledger<br>Powered by <a href="https://wa.me/8801319362189" target="_blank" rel="noopener" style="font-weight:600;color:var(--link);text-decoration:none">Farhan Tanzid Shiyam</a><br><small style="opacity:.55">v2026.12.11-13</small></footer>
 </main>
 
 <script type="module">
@@ -338,7 +338,7 @@ let lang='en';try{lang=localStorage.getItem('ledger-lang')==='bn'?'bn':'en'}catc
 function D(v){v=String(v);return lang==='bn'?v.replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):v}
 let fEdit=null;
 const T={
-en:{adminOpen:'Open Admin Panel →',catsAdmin:'To add, remove or rename categories (and change other app settings), go to the Admin Panel.',themeDark:'Dark mode',themeLight:'Light mode',runway:'Balance Lasts',runDays:d=>`~${D(d)} days`,runLess:'Less than a day',runOut:'Balance finished',runAddMore:'Add balance to continue',runNoData:'No recent expenses',runSub:(a,n,dt)=>`Avg ${a}/day (last ${D(n)} days) · until ~${dt}`,wipeHdr:'Danger Zone',wipeInfo:'Permanently deletes every expense and balance entry from the server and this device, so you can start fresh. Categories and budget settings are kept.',wipeBtn:'Clear All Data',wipeTitle:'Clear All Data',wipeMsg:(a,b)=>`This will permanently delete ${D(a)} expenses and ${D(b)} balance entries. This cannot be undone.`,wipeBk:'Download a backup first (recommended)',wipeType:'Type DELETE to confirm',wipeGo:'Delete Everything',wipeDone:'All data cleared. You can start fresh.',wipeNone:'There is no data to clear.',fund:'Add Balance',fundTitle:'Add Balance',fundEditTitle:'Edit Balance',fundSave:'Save Balance',fundUpdate:'Update Balance',fundHist:'Balance History',ph_fnote:'e.g. Sent from home, weekly allowance',balance:'Balance',receivedS:x=>`${x} received in total`,fRecv:'Total Received',fSpent:'Total Spent',fAdded:'Balance added:',fUpdated:'Balance updated.',fDeleted:'Balance entry deleted.',fDlgTitle:'Delete Balance Entry',fDelQ1:'Are you sure you want to delete the balance entry ',noFund:'No balance added yet.',pdfRecv:'Received',pdfBal:'Balance',pdfUser:'User',pdfBtn:'Download PDF',pdfMonthLbl:'Report month (leave empty for all time)',pdfTitle:'Expense Report',pdfGen:'Generated',pdfTotal:'Total expense',pdfEntries:'Entries',pdfAvg:'Average per entry',pdfByCat:'By category',pdfAll:'All expenses',pdfTotalRow:'Total',pdfPage:(a,b)=>`Page ${D(a)} / ${D(b)}`,pdfDone:'PDF downloaded.',pdfFail:'PDF failed:',installHelp:'To install: open this page in Chrome, tap the ⋮ menu, then Install app. On iPhone use Safari: Share, then Add to Home Screen.',loginSub:'Sign in to continue',signin:'Sign in',email:'Email',password:'Password',forgot:'Forgot password',dash:'Dashboard',add:'Add Expense',hist:'History',set:'Settings & Backup',install:'Install app',signout:'Sign out',langTitle:'Change language',
+en:{adminOpen:'Open Admin Panel →',catsAdmin:'To add, remove or rename categories (and change other app settings), go to the Admin Panel.',themeDark:'Dark mode',themeLight:'Light mode',runway:'Balance Lasts',runDays:d=>`~${D(d)} days`,runLess:'Less than a day',runOut:'Balance finished',runAddMore:'Add balance to continue',runNoData:'No recent expenses',runSub:(a,n,dt)=>`Avg ${a}/day (last ${D(n)} days) · until ~${dt}`,wipeHdr:'Danger Zone',wipeInfo:'Permanently deletes every expense and balance entry from the server and this device, so you can start fresh. Categories and budget settings are kept.',wipeBtn:'Clear All Data',wipeTitle:'Clear All Data',wipeMsg:(a,b)=>`This will permanently delete ${D(a)} expenses and ${D(b)} balance entries. This cannot be undone.`,wipeBk:'Download a backup first (recommended)',wipeType:'Type DELETE to confirm',wipeGo:'Delete Everything',wipeDone:'All data cleared. You can start fresh.',wipeNone:'There is no data to clear.',fund:'Add Balance',fundTitle:'Add Balance',fundEditTitle:'Edit Balance',fundSave:'Save Balance',fundUpdate:'Update Balance',fundHist:'Balance History',ph_fnote:'e.g. Sent from home, weekly allowance',balance:'Balance',receivedS:x=>`${x} received in total`,fRecv:'Total Received',fSpent:'Total Spent',fAdded:'Balance added:',fUpdated:'Balance updated.',fDeleted:'Balance entry deleted.',fDlgTitle:'Delete Balance Entry',fDelQ1:'Are you sure you want to delete the balance entry ',noFund:'No balance added yet.',pdfRecv:'Received',pdfBal:'Balance',pdfUser:'User',pdfBtn:'Download PDF',pdfMonthLbl:'Report month (leave empty for all time)',pdfTitle:'Expense Report',pdfGen:'Generated',pdfTotal:'Total expense',pdfEntries:'Entries',pdfAvg:'Average per entry',pdfByCat:'By category',pdfAll:'All expenses',pdfTotalRow:'Total',pdfPage:(a,b)=>`Page ${D(a)} of ${D(b)}`,pdfDone:'PDF downloaded.',pdfFail:'PDF failed:',installHelp:'To install: open this page in Chrome, tap the ⋮ menu, then Install app. On iPhone use Safari: Share, then Add to Home Screen.',loginSub:'Sign in to continue',signin:'Sign in',email:'Email',password:'Password',forgot:'Forgot password',dash:'Dashboard',add:'Add Expense',hist:'History',set:'Settings & Backup',install:'Install app',signout:'Sign out',langTitle:'Change language',
 budgetHdr:'Monthly Budget',last7:'Last 7 Days',catMonth:'This Month by Category',recent:'Recent Expenses',
 th_date:'Date',th_cat:'Category',th_note:'Note',th_method:'Method',th_amount:'Amount',th_actions:'Actions',
 addTitle:'Add New Expense',editTitle:'Edit Expense',lbl_amount:'Amount (BDT)',lbl_method:'Payment Method',ph_note:'e.g. Lunch, rickshaw fare…',
@@ -767,7 +767,7 @@ $('wipe').onclick=async()=>{
 };
 
 /* ---------- PDF report (drawn with the page fonts, so Bangla is exact; no print dialog) ---------- */
-function buildPdf(jpgs,w,h){
+function buildPdf(jpgs,w,h,link){
   const PW=595.28,PH=841.89,enc=new TextEncoder(),parts=[],off=[];let len=0,n=jpgs.length;
   const push=d=>{const u=typeof d==='string'?enc.encode(d):d;parts.push(u);len+=u.length};
   const obj=(i,body)=>{off[i]=len;push(i+' 0 obj\n');push(body);push('\nendobj\n')};
@@ -776,7 +776,7 @@ function buildPdf(jpgs,w,h){
   obj(2,'<< /Type /Pages /Kids ['+jpgs.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] /Count '+n+' >>');
   jpgs.forEach((j,i)=>{
     const pg=3+3*i,ct=4+3*i,im=5+3*i,cs='q '+PW+' 0 0 '+PH+' 0 0 cm /Im0 Do Q';
-    obj(pg,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+ct+' 0 R >>');
+    obj(pg,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+ct+' 0 R'+(link?' /Annots [<< /Type /Annot /Subtype /Link /Rect [36 18 480 34] /Border [0 0 0] /A << /S /URI /URI ('+link+') >> >>]':'')+' >>');
     obj(ct,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
     off[im]=len;push(im+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+j.length+' >>\nstream\n');push(j);push('\nendstream\nendobj\n');
   });
@@ -835,6 +835,7 @@ async function makePdf(){
         rect(M,H-84,CW,1,LINE);
         put('© 2026 Daily Ledger · Powered by Farhan Tanzid Shiyam',M,H-46,400,20,MUTE);
         put(tx('pdfPage',pn,N),W-M,H-46,500,20,MUTE,'right');
+        put(SITE,M,H-18,500,20,PRI);
         const bin=atob(cv.toDataURL('image/jpeg',0.95).split(',')[1]),u=new Uint8Array(bin.length);
         for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
         out.push(u);cv.width=cv.height=0;
@@ -1017,12 +1018,13 @@ $('bazPrint').onclick=async()=>{
   if(!list.length)return toast(tx('xEmpty'),'info');
   const btn=$('bazPrint');btn.disabled=true;btn.classList.add('busy');
   try{
-    let qr=null;
-    try{const url=await shareBazar(m,list);await waitFor(loadQr());qr=window.qrcode(0,'M');qr.addData(url);qr.make()}
+    let qr=null,url='';
+    try{url=await shareBazar(m,list);await waitFor(loadQr());qr=window.qrcode(0,'M');qr.addData(url);qr.make()}
     catch(e){qr=null;toast(tx('xNoQr')+' '+(e.code||e.message||''),'warning',8000)}
-    await document.fonts.ready;
+    const FF='"Baloo Da 2","Hind Siliguri","Noto Sans Bengali",sans-serif';
+    try{await Promise.all([400,700].flatMap(w=>[document.fonts.load(w+' 24px "Hind Siliguri"','আ1Aa'),document.fonts.load(w+' 24px "Baloo Da 2"','০১২৩৪৫৬৭৮৯')]))}catch(x){}
     const W=1240,H=1754,pages=[];let c,g,y;
-    const put=(t,x,yy,size,bold,right)=>{g.font=(bold?'700 ':'400 ')+size+'px "Hind Siliguri","Noto Sans Bengali",sans-serif';g.textAlign=right?'right':'left';g.fillStyle='#1f2328';g.fillText(t,x,yy)};
+    const put=(t,x,yy,size,bold,right)=>{g.font=(bold?'700 ':'400 ')+size+'px '+FF;g.textAlign=right?'right':'left';g.fillStyle='#1f2328';g.fillText(t,x,yy)};
     const line=yy=>{g.fillStyle='#d0d7de';g.fillRect(80,yy,W-160,2)};
     const page=()=>{c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);pages.push(c);y=100};
     const head=()=>{put(tx('th_date'),80,y,24,true);put(tx('xItems'),300,y,24,true);put(tx('th_amount'),W-80,y,24,true,true);line(y+16);y+=60};
@@ -1031,16 +1033,18 @@ $('bazPrint').onclick=async()=>{
     if(qr){const n=qr.getModuleCount(),s=Math.floor(240/n),x0=W-80-n*s;g.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qr.isDark(r,k))g.fillRect(x0+k*s,70+r*s,s,s);put(tx('xScan'),W-80,345,22,false,true)}
     y=410;head();
     list.forEach(x=>{
-      g.font='400 24px "Hind Siliguri","Noto Sans Bengali",sans-serif';
+      g.font='400 24px '+FF;
       const lines=[''];Array.from((x.note||'-').replace(/\s+/g,' ')).forEach(ch=>{const i=lines.length-1;if(g.measureText(lines[i]+ch).width>620){const cut=lines[i].lastIndexOf(' ');if(cut>0){const rest=lines[i].slice(cut+1);lines[i]=lines[i].slice(0,cut);lines.push(rest+ch)}else lines.push(ch)}else lines[i]+=ch});
-      if(y+lines.length*36>H-140){page();head()}
+      if(y+lines.length*36>H-190){page();head()}
       put(D(x.date),80,y,24);put(fm(x.amount),W-80,y,24,false,true);
       lines.forEach(t=>{put(t,300,y,24);y+=36});
       line(y-18);y+=24;
     });
+    if(y+20>H-120)page();
     put(tx('xAll')+': '+fm(sum(list)),W-80,y+20,30,true,true);
+    pages.forEach((p,i)=>{g=p.getContext('2d');line(H-90);if(url)put(url,80,H-48,18);put(tx('pdfPage',i+1,pages.length),W-80,H-48,22,false,true)});
     const jpgs=pages.map(p=>Uint8Array.from(atob(p.toDataURL('image/jpeg',.92).split(',')[1]),ch=>ch.charCodeAt(0)));
-    dlFile(buildPdf(jpgs,W,H),'Mess_Bazar_'+(m||'All')+'.pdf','application/pdf');
+    dlFile(buildPdf(jpgs,W,H,url),'Mess_Bazar_'+(m||'All')+'.pdf','application/pdf');
     toast(tx('pdfDone'),'success');
   }catch(e){toast(tx('pdfFail')+' '+(e.message||e),'error')}
   btn.disabled=false;btn.classList.remove('busy');

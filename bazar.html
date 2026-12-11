@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>মেস বাজারের হিসাব</title>
+<style>:root{color-scheme:light dark}body{font:15px/1.6 system-ui,"Noto Sans Bengali",sans-serif;max-width:640px;margin:auto;padding:16px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #8886;padding:6px 8px;text-align:left;vertical-align:top}td:last-child,th:last-child{text-align:right;white-space:nowrap}</style>
+</head>
+<body>
+<h2>মেস বাজারের হিসাব</h2>
+<p id="info">লোড হচ্ছে…</p>
+<table id="t" hidden><thead><tr><th>তারিখ</th><th>কী কী বাজার</th><th>টাকা</th></tr></thead><tbody></tbody></table>
+<script>
+(async()=>{
+  const info=document.getElementById('info'),id=new URLSearchParams(location.search).get('id')||'';
+  const money=n=>'৳ '+(Math.round(n*100)/100).toLocaleString('bn-BD');
+  try{
+    if(!/^[0-9a-f]{32}$/.test(id))throw 0;
+    const r=await fetch('https://firestore.googleapis.com/v1/projects/daily-ledger-61204/databases/(default)/documents/publicBazar/'+id+'?key=AIzaSyAD0FXZL617LGMLd0do9A5_c0haEtf9c5U',{cache:'no-store'});
+    if(!r.ok)throw 0;
+    const f=(await r.json()).fields,d=JSON.parse(f.json.stringValue),body=document.querySelector('tbody');
+    d.rows.forEach(row=>{const tr=body.insertRow();[row[0],row[1],money(row[2])].forEach(v=>tr.insertCell().textContent=v)});
+    info.textContent=(d.month||'সব হিসাব')+' | মোট: '+money(d.rows.reduce((t,x)=>t+x[2],0))+' | আপডেট: '+new Date(f.updatedAt.timestampValue).toLocaleString('bn-BD');
+    document.getElementById('t').hidden=false;
+  }catch(e){info.textContent='লিস্টটি পাওয়া যায়নি। ইন্টারনেট দেখুন অথবা নতুন QR নিন।'}
+})();
+</script>
+</body>
+</html>

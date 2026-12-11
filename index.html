@@ -308,7 +308,7 @@ const configured=!Object.values(firebaseConfig).some(v=>String(v).startsWith('YO
 $('cfgNote').hidden=configured;
 
 const DEF_CATS=['Food','Transport','Groceries','Bills','Rent','Shopping','Health','Education','Entertainment','Other'];
-let items=[],funds=[],settings={categories:DEF_CATS.slice(),budget:0},editId=null,unsub=[],uid=null,db,auth;
+let flags={balance:true,runway:true,wipe:true,pdf:true},items=[],funds=[],settings={categories:DEF_CATS.slice(),budget:0},editId=null,unsub=[],uid=null,db,auth;
 let page=1,sortBy='date',dir=-1,pending=false,fromCache=true,gotFirst=false;
 
 /* ---------- language ---------- */
@@ -440,6 +440,7 @@ if(configured)onAuthStateChanged(auth,u=>{
   if(!u){$('status').hidden=true;say(tx('needSign'));return}
   say(tx('connecting'));
   renderAll();
+  unsub.push(onSnapshot(doc(db,'appConfig','features'),s=>{flags=Object.assign({balance:true,runway:true,wipe:true,pdf:true},s.exists()?s.data():{});applyFlags()},()=>{}));
   unsub.push(onSnapshot(col(),{includeMetadataChanges:true},s=>{
     const all=s.docs.map(d=>{const x=d.data();return {id:d.id,kind:x.kind==='fund'?'fund':'exp',date:x.date||'',amount:+x.amount||0,category:x.category||'Other',method:x.method||'',note:x.note||'',createdMs:x.createdMs||0}});
     items=all.filter(x=>x.kind!=='fund');funds=all.filter(x=>x.kind==='fund');
@@ -581,11 +582,18 @@ function runCard(){
   return [tx('runway'),v,sm,'bal'+(neg?' neg':'')];
 }
 
+function applyFlags(){
+  const d=b=>b?'':'none';
+  document.querySelectorAll('[data-go=fund]').forEach(x=>x.style.display=d(flags.balance));
+  $('wipe').closest('.panel').style.display=d(flags.wipe);$('pdf').style.display=d(flags.pdf);
+  if(!flags.balance&&$('app').dataset.v==='fund')go('dash');
+  renderAll();
+}
 function fundView(){
   const fr=sum(funds),sp=sum(items),bal=fr-sp;
   $('fsum').replaceChildren(...[
     [tx('balance'),fm(bal),tx('receivedS',fm(fr)),'bal'+(bal<0?' neg':'')],
-    runCard(),
+    ...(flags.runway?[runCard()]:[]),
     [tx('fRecv'),fm(fr),tx('entries',funds.length),''],
     [tx('fSpent'),fm(sp),tx('entries',items.length),'']
   ].map(([a,b,c,k])=>{const d=el('div','card'+(k?' '+k:''));d.append(el('span',null,a),el('b',null,b),el('small',null,c));return d}));
@@ -616,7 +624,7 @@ function dash(){
   const cards=[[tx('today'),fm(sum(ti)),tx('entries',ti.length)],[tx('thisMonth'),fm(mt),tx('entries',mi.length)],[tx('avg'),fm(mt/days),tx('thisMonthS')],[tx('allTime'),fm(sum(items)),tx('entries',items.length)]];
   const bud=settings.budget;
   if(bud>0)cards.splice(2,0,[tx('budgetLeft'),fm(bud-mt),tx('of',fm(bud))]);
-  if(funds.length){const fr=sum(funds),bal=fr-sum(items);cards.unshift([tx('balance'),fm(bal),tx('receivedS',fm(fr)),'bal'+(bal<0?' neg':'')]);cards.splice(1,0,runCard())}
+  if(flags.balance&&funds.length){const fr=sum(funds),bal=fr-sum(items);cards.unshift([tx('balance'),fm(bal),tx('receivedS',fm(fr)),'bal'+(bal<0?' neg':'')]);if(flags.runway)cards.splice(1,0,runCard())}
   $('cards').replaceChildren(...cards.map(([a,b,c,k])=>{const d=el('div','card'+(k?' '+k:''));d.append(el('span',null,a),el('b',null,b),el('small',null,c));return d}));
   /* budget */
   $('budgetBox').hidden=!(bud>0);

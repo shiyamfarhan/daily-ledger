@@ -306,7 +306,7 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
 
 <dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct" data-i18n="dlgTitle">Delete Expense</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div></div><div class="mf"><button type="button" class="btn" data-v="no" data-i18n="cancel">Cancel</button><button type="button" class="btn dng" data-v="yes" data-i18n="del">Delete</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
-<footer>© 2026 Daily Ledger<br>Powered by <a href="https://wa.me/8801319362189" target="_blank" rel="noopener" style="font-weight:600;color:var(--link);text-decoration:none">Farhan Tanzid Shiyam</a><br><small style="opacity:.55">v2026.12.11-14</small></footer>
+<footer>© 2026 Daily Ledger<br>Powered by <a href="https://wa.me/8801319362189" target="_blank" rel="noopener" style="font-weight:600;color:var(--link);text-decoration:none">Farhan Tanzid Shiyam</a><br><small class="ver" style="opacity:.55"></small></footer>
 </main>
 
 <script type="module">
@@ -1068,6 +1068,22 @@ applyLang();
 </script>
 <script>
 setTimeout(()=>{const x=document.getElementById('splash');if(x&&!x.hidden)document.getElementById('spm').hidden=false},8000);
+</script>
+<script>
+/* version = latest upload time of the two pages, as vYYYY.MM.DD-AM/PM-hhmm (Dhaka time) */
+(function(){
+  var out=document.querySelector('.ver'),KEY='ledger-ver';
+  function paint(v){if(out&&v)out.textContent=v}
+  try{paint(localStorage.getItem(KEY))}catch(e){}
+  Promise.all(['index.html','bazar.html'].map(function(f){
+    return fetch(f,{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok&&Date.parse(r.headers.get('last-modified'))||0}).catch(function(){return 0});
+  })).then(function(t){
+    var m=Math.max.apply(null,t);if(!m)return;
+    var d=new Date(m+6*3600000).toISOString();
+    var v='v'+d.slice(0,10).replace(/-/g,'.')+'-'+(+d.slice(11,13)<12?'AM':'PM')+'-'+String(+d.slice(11,13)%12||12).padStart(2,'0')+d.slice(14,16);
+    paint(v);try{localStorage.setItem(KEY,v)}catch(e){}
+  });
+})();
 </script>
 </body>
 </html>

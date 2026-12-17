@@ -120,6 +120,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 calc(16
 
 
 /* bazar view page */
+#wa i{color:#25d366;font-size:17px;vertical-align:-2px}
 body{font-family:"DL Noto","Hind Siliguri",-apple-system,"Segoe UI",Roboto,Arial,"Noto Sans Bengali",sans-serif}
 button,input,select,textarea,table,dialog{font-family:inherit}
 body .top{display:none}body{padding-left:64px}.side{display:flex}
@@ -170,9 +171,9 @@ td.items{white-space:pre-line;overflow-wrap:anywhere}
 <div class="actions" style="margin:10px 0"><button type="button" class="btn" id="reset"><i class="fas fa-filter-circle-xmark"></i><span data-bn="ফিল্টার মুছুন" data-en="Clear filters">ফিল্টার মুছুন</span></button></div><div class="tw" style="margin-top:0"><table><thead><tr><th data-s="date"><span data-bn="তারিখ" data-en="Date">তারিখ</span></th><th><span data-bn="বাজারের বিবরণ" data-en="Items">বাজারের বিবরণ</span></th><th class="n" data-s="amount"><span data-bn="পরিমাণ (BDT)" data-en="Amount (BDT)">পরিমাণ (BDT)</span></th></tr></thead><tbody id="list"></tbody></table></div><div class="pager"><span id="found"></span><span><button type="button" class="btn" id="pPrev" aria-label="Previous">‹</button><span id="pNo"></span><button type="button" class="btn" id="pNext" aria-label="Next">›</button></span></div></div></div></section>
 <section data-view="ana" hidden><div class="two"><div class="panel" ><div class="ph"><i class="fas fa-calendar-week"></i><span data-bn="সপ্তাহভিত্তিক হিসাব" data-en="Weekly Totals">সপ্তাহভিত্তিক হিসাব</span></div><div class="pb"><div id="weeks"></div></div></div><div class="panel" ><div class="ph"><i class="fas fa-calendar-day"></i><span data-bn="বার অনুযায়ী খরচ" data-en="By Weekday">বার অনুযায়ী খরচ</span></div><div class="pb"><div id="wdays"></div></div></div></div><div class="panel" ><div class="ph"><i class="fas fa-calendar-days"></i><span data-bn="বাজার ক্যালেন্ডার" data-en="Bazar Calendar">বাজার ক্যালেন্ডার</span></div><div class="pb"><div class="calhead"><button type="button" class="btn" id="prev" aria-label="Previous month">‹</button><b id="calTitle"></b><button type="button" class="btn" id="next" aria-label="Next month">›</button></div><div class="cal" id="cal"></div></div></div><div class="panel" id="monthsBox"><div class="ph"><i class="fas fa-chart-line"></i><span data-bn="মাসভিত্তিক হিসাব" data-en="Monthly Totals">মাসভিত্তিক হিসাব</span></div><div class="pb"><div id="months"></div></div></div></section>
 <section data-view="meal" hidden><div class="panel" ><div class="ph"><i class="fas fa-wallet"></i><span data-bn="বাজেট" data-en="Budget">বাজেট</span></div><div class="pb"><div class="g"><label for="budget"><span data-bn="এই লিস্টের বাজেট (BDT)" data-en="Budget for this list (BDT)">এই লিস্টের বাজেট (BDT)</span></label><input id="budget" type="number" inputmode="decimal" min="0"></div><div class="track" id="btrack" style="margin-top:10px"><i id="budgetBar"></i></div><div class="empty" id="budgetText"></div></div></div><div class="panel" ><div class="ph"><i class="fas fa-utensils"></i><span data-bn="মিল রেট হিসাব" data-en="Meal Rate Calculator">মিল রেট হিসাব</span></div><div class="pb"><div class="empty"><span data-bn="নাম, মিল সংখ্যা ও জমার পরিমাণ (BDT) লিখুন। তথ্য শুধু এই ফোনে থাকবে।" data-en="Enter name, meals and deposit. Saved on this device only.">নাম, মিল সংখ্যা ও জমার পরিমাণ (BDT) লিখুন। তথ্য শুধু এই ফোনে থাকবে।</span></div><div id="members"></div><div class="actions"><button type="button" class="btn" id="add"><i class="fas fa-plus"></i><span data-bn="সদস্য যোগ" data-en="Add member">সদস্য যোগ</span></button></div><div id="result"></div></div></div></section>
-<section data-view="share" hidden><div class="panel" ><div class="ph"><i class="fas fa-share-nodes"></i><span data-bn="শেয়ার ও ডাউনলোড" data-en="Share & Export">শেয়ার ও ডাউনলোড</span></div><div class="pb"><div class="btns"><button type="button" class="btn" id="wa"><i class="fas fa-comment"></i><span data-bn="হোয়াটসঅ্যাপ" data-en="WhatsApp">হোয়াটসঅ্যাপ</span></button><button type="button" class="btn" id="share"><i class="fas fa-share-nodes"></i><span data-bn="শেয়ার" data-en="Share">শেয়ার</span></button><button type="button" class="btn" id="link"><i class="fas fa-link"></i><span data-bn="লিংক কপি" data-en="Copy link">লিংক কপি</span></button><button type="button" class="btn" id="copy"><i class="fas fa-copy"></i><span data-bn="হিসাব কপি" data-en="Copy report">হিসাব কপি</span></button><button type="button" class="btn" id="csv"><i class="fas fa-file-csv"></i><span data-bn="Excel (CSV)" data-en="Excel (CSV)">Excel (CSV)</span></button><button type="button" class="btn" id="print"><i class="fas fa-print"></i><span data-bn="প্রিন্ট / PDF" data-en="Print / PDF">প্রিন্ট / PDF</span></button></div></div></div></section>
+<section data-view="share" hidden><div class="panel" ><div class="ph"><i class="fas fa-share-nodes"></i><span data-bn="শেয়ার ও ডাউনলোড" data-en="Share & Export">শেয়ার ও ডাউনলোড</span></div><div class="pb"><div class="btns"><button type="button" class="btn" id="wa"><i class="fa-brands fa-whatsapp"></i><span data-bn="হোয়াটসঅ্যাপ" data-en="WhatsApp">হোয়াটসঅ্যাপ</span></button><button type="button" class="btn" id="share"><i class="fas fa-share-nodes"></i><span data-bn="শেয়ার" data-en="Share">শেয়ার</span></button><button type="button" class="btn" id="link"><i class="fas fa-link"></i><span data-bn="লিংক কপি" data-en="Copy link">লিংক কপি</span></button><button type="button" class="btn" id="copy"><i class="fas fa-copy"></i><span data-bn="হিসাব কপি" data-en="Copy report">হিসাব কপি</span></button><button type="button" class="btn" id="csv"><i class="fas fa-file-csv"></i><span data-bn="Excel (CSV)" data-en="Excel (CSV)">Excel (CSV)</span></button><button type="button" class="btn" id="print"><i class="fas fa-print"></i><span data-bn="প্রিন্ট / PDF" data-en="Print / PDF">প্রিন্ট / PDF</span></button></div></div></div></section>
 </div>
-<footer>© Daily Ledger · Powered by Farhan Tanzid Shiyam</footer>
+<footer>© 2026 Daily Ledger<br>Powered by <a href="https://wa.me/8801319362189" target="_blank" rel="noopener" style="font-weight:600;color:var(--link);text-decoration:none">Farhan Tanzid Shiyam</a><br><small class="ver" style="opacity:.55"></small></footer>
 </main>
 <div id="toasts" role="status"></div>
 <script>
@@ -349,6 +350,22 @@ $('refresh').onclick=()=>load(true);
 setInterval(()=>{if(!document.hidden)load()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>60000)load()});
 load();
+})();
+</script>
+<script>
+/* version = latest upload time of the two pages, as vYYYY.MM.DD-AM/PM-hhmm (Dhaka time) */
+(function(){
+  var out=document.querySelector('.ver'),KEY='ledger-ver';
+  function paint(v){if(out&&v)out.textContent=v}
+  try{paint(localStorage.getItem(KEY))}catch(e){}
+  Promise.all(['index.html','bazar.html'].map(function(f){
+    return fetch(f,{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok&&Date.parse(r.headers.get('last-modified'))||0}).catch(function(){return 0});
+  })).then(function(t){
+    var m=Math.max.apply(null,t);if(!m)return;
+    var d=new Date(m+6*3600000).toISOString();
+    var v='v'+d.slice(0,10).replace(/-/g,'.')+'-'+(+d.slice(11,13)<12?'AM':'PM')+'-'+String(+d.slice(11,13)%12||12).padStart(2,'0')+d.slice(14,16);
+    paint(v);try{localStorage.setItem(KEY,v)}catch(e){}
+  });
 })();
 </script>
 </body>

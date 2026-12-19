@@ -1178,7 +1178,7 @@ $('mPdf').onclick=async()=>{
     const W=1240,H=1754,M=80,CW=W-2*M,BOT=H-110,S=1.5,pages=[];
     const INK='#1f2328',MUTE='#6b7580',LINE='#e3e8ee',PRI='#1f4e79',TINT='#eef4fb',SKY='#6CABDD',NAVY='#1C2C5B',ZEB='#f7f9fb';
     let cv,cx,y;
-    const put=(t,x,yy,sz,w,col,al)=>{cx.font=w+' '+sz+'px '+FF;cx.fillStyle=col||INK;cx.textAlign=al||'left';cx.fillText(t,x,yy)};
+    const put=(t,x,yy,w,sz,col,al)=>{cx.font=w+' '+sz+'px '+FF;cx.fillStyle=col||INK;cx.textAlign=al||'left';cx.fillText(t,x,yy)};
     const rect=(x,yy,w,h,c)=>{cx.fillStyle=c;cx.fillRect(x,yy,w,h)};
     const ell=(t,maxW,sz,w)=>{cx.font=w+' '+sz+'px '+FF;t=String(t||'');if(cx.measureText(t).width<=maxW)return t;const a=Array.from(t);while(a.length>1&&cx.measureText(a.join('')+'…').width>maxW)a.pop();return a.join('')+'…'};
     const newPage=first=>{

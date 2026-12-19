@@ -1223,7 +1223,7 @@ $('mPdf').onclick=async()=>{
       cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.round(H*S);
       cx=cv.getContext('2d');cx.setTransform(S,0,0,S,0,0);cx.textBaseline='alphabetic';
       rect(0,0,W,H,'#fff');pages.push(cv);
-      if(first){rect(0,0,W,184,SKY);rect(0,184,W,5,NAVY);y=230}
+      if(first){rect(0,0,W,10,SKY);y=qr?390:250}
       else{rect(0,0,W,10,SKY);put('Daily Ledger',M,66,700,24,NAVY);rect(M,84,CW,1,LINE);y=124}
     };
     const mlabel=new Intl.DateTimeFormat(lang==='bn'?'bn-BD':'en-GB',{month:'long',year:'numeric'}).format(new Date(+m.slice(0,4),+m.slice(5,7)-1,1));
@@ -1231,11 +1231,11 @@ $('mPdf').onclick=async()=>{
     newPage(true);
     put('Daily Ledger',M,94,700,48,NAVY);put(tx('mPdfTitle')+' · '+mlabel,M,140,600,25,'#2f4a7e');
     if(qr){
-      const n=qr.getModuleCount(),sz=Math.floor(136/n),tw=sz*n,x0=W-M-tw-12,bx=x0-12;
-      rect(bx,14,tw+24,tw+24,'#fff');cx.fillStyle='#000';
-      for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qr.isDark(r,k))cx.fillRect(x0+k*sz,26+r*sz,sz,sz);
-      put(tx('xScan'),bx-18,92,600,20,NAVY,'right');
-      put(tx('pdfGen')+': '+D(todayS()),bx-18,128,500,21,'#2f4a7e','right');
+      const n=qr.getModuleCount(),sz=Math.floor(240/n),tw=sz*n,x0=W-M-tw;
+      cx.fillStyle='#000';
+      for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qr.isDark(r,k))cx.fillRect(x0+k*sz,70+r*sz,sz,sz);
+      put(tx('xScan'),W-M,345,400,22,INK,'right');
+      put(tx('pdfGen')+': '+D(todayS()),M,190,500,21,'#2f4a7e');
     }else put(tx('pdfGen')+': '+D(todayS()),W-M,128,500,21,'#2f4a7e','right');
     /* summary cards */
     const gap=24,bw=(CW-2*gap)/3,bh=116;

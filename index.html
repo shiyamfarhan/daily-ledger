@@ -282,7 +282,7 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
       <div class="g"><label for="mCnt" data-i18n="mCount"></label><input id="mCnt" type="number" inputmode="decimal" min="0.5" max="20" step="0.5" required><div class="mchips" id="mChips"><button type="button" class="btn" data-n="1">1</button><button type="button" class="btn" data-n="2">2</button><button type="button" class="btn" data-n="3">3</button></div></div>
       <div class="g full"><label for="mNote" data-i18n="th_note">Note</label><input id="mNote" maxlength="200"></div>
       <div class="actions"><button type="reset" class="btn" data-i18n="cancel">Cancel</button><button class="btn" data-i18n="xSave">Save</button></div></div></form>
-    <div class="panel" style="margin-bottom:12px"><div class="ph"><i class="fas fa-list"></i><span data-i18n="mList"></span></div><div class="pb"><div class="actions" style="margin:0 0 8px"><button type="button" class="btn" id="mPdf"><i class="fas fa-file-pdf"></i> <span data-i18n="mPdf"></span></button></div><div class="tw" style="margin-top:0"><table><thead><tr><th data-i18n="th_date"></th><th class="n" data-i18n="mMeals"></th><th data-i18n="th_note"></th><th data-i18n="th_actions"></th></tr></thead><tbody id="mList"></tbody></table></div></div></div>
+    <div class="panel" style="margin-bottom:12px"><div class="ph"><i class="fas fa-list"></i><span data-i18n="mList"></span></div><div class="pb"><div class="actions" style="margin:0 0 8px"><button type="button" class="btn" id="mPdf"><i class="fas fa-file-pdf"></i> <span data-i18n="mPdf"></span></button><button type="button" class="btn" id="mLink"><i class="fas fa-link"></i> <span data-i18n="mLink"></span></button></div><div class="tw" style="margin-top:0"><table><thead><tr><th data-i18n="th_date"></th><th class="n" data-i18n="mMeals"></th><th data-i18n="th_note"></th><th data-i18n="th_actions"></th></tr></thead><tbody id="mList"></tbody></table></div></div></div>
     <div class="panel"><div class="ph"><i class="fas fa-clock-rotate-left"></i><span data-i18n="mHist"></span></div><div class="pb"><div class="tw" style="margin-top:0"><table><thead><tr><th data-i18n="mTime"></th><th data-i18n="th_date"></th><th data-i18n="mAct"></th><th data-i18n="mChange"></th></tr></thead><tbody id="mHistL"></tbody></table></div></div></div>
   </section>
 
@@ -1091,8 +1091,8 @@ Object.assign(T.en,{xPrint:'Print list (PDF)',xScan:'Scan to view online',xNoQr:
 Object.assign(T.bn,{xPrint:'লিস্ট প্রিন্ট (PDF)',xScan:'অনলাইনে দেখতে স্ক্যান করুন',xNoQr:'QR ছাড়া PDF হয়েছে:'});
 
 /* ---------- meal count: days + meals, calendar, edit confirm, server history, PDF ---------- */
-Object.assign(T.en,{meal:'Meal Count',mInfo:'Record how many meals you ate on each day. Tap a calendar day to add or edit.',mCal:'Calendar',mHdr:'Add / update meals',mCount:'Meals eaten',mTotal:'Total meals',mDays:'Days counted',mAvg:'Average per day',mList:'Meal list',mMeals:'Meals',mHist:'Edit history',mTime:'Time',mAct:'Action',mChange:'Change',mPdf:'Export PDF',mNone:'No meal entries this month.',mEmptyHist:'No history yet.',mAskT:'Change meal entry?',mAsk:(d,a,b)=>`On ${D(d)} you had ${cn(a)} meal(s). Do you want to change it to ${cn(b)}?`,mYes:'Yes, change',mNo:'No',mDelT:'Delete meal entry?',mDelQ:(d,c)=>`The entry for ${D(d)} (${cn(c)} meals) will be deleted. Continue?`,mAdd:'Added',mEdit:'Edited',mDelA:'Deleted',mNoChange:'Nothing changed.',mSaved:'Meal saved.',mDeleted:'Meal entry deleted.',mPdfTitle:'Meal Report',mRateH:'Meal rate of this month',mRate:'Meal rate (BDT per meal)',mRateSave:'Save rate',mRateL:'Meal rate',mAmount:'My total amount',mRateNeed:'Enter the meal rate to see your total amount.',mRateAskT:'Change meal rate?',mRateAsk:(m,a,b)=>`The meal rate for ${D(m)} is ${fm(a)}. Do you want to change it to ${fm(b)}?`,mRateSaved:'Meal rate saved.',mRateA:'Rate changed',mRateCalc:(t,r)=>`${cn(t)} meals × ${fm(r)}`});
-Object.assign(T.bn,{meal:'মিল হিসাব',mInfo:'কোন দিন কয়টি মিল খেয়েছেন তা লিখে রাখুন। ক্যালেন্ডারের যেকোনো দিনে ট্যাপ করে যোগ বা বদলান।',mCal:'ক্যালেন্ডার',mHdr:'মিল যোগ / পরিবর্তন',mCount:'কয়টি মিল খেলাম',mTotal:'মোট মিল',mDays:'যত দিনের হিসাব',mAvg:'দিনে গড়',mList:'মিলের তালিকা',mMeals:'মিল',mHist:'পরিবর্তনের ইতিহাস',mTime:'সময়',mAct:'কাজ',mChange:'পরিবর্তন',mPdf:'PDF এক্সপোর্ট',mNone:'এই মাসে কোনো মিলের হিসাব নেই।',mEmptyHist:'এখনও কোনো ইতিহাস নেই।',mAskT:'মিলের হিসাব বদলাবেন?',mAsk:(d,a,b)=>`${D(d)} তারিখে আগে ${cn(a)}টি মিল ছিল। আপনি কি এটা বদলে ${cn(b)}টি করতে চান?`,mYes:'হ্যাঁ, বদলান',mNo:'না',mDelT:'মিলের হিসাব মুছবেন?',mDelQ:(d,c)=>`${D(d)} তারিখের হিসাব (${cn(c)}টি মিল) মুছে যাবে। চালিয়ে যাবেন?`,mAdd:'যোগ',mEdit:'পরিবর্তন',mDelA:'মুছে ফেলা',mNoChange:'কিছু বদলায়নি।',mSaved:'মিল সেভ হয়েছে।',mDeleted:'মিলের হিসাব মুছে ফেলা হয়েছে।',mPdfTitle:'মিল রিপোর্ট',mRateH:'এই মাসের মিল রেট',mRate:'মিল রেট (প্রতি মিলে BDT)',mRateSave:'রেট সেভ করুন',mRateL:'মিল রেট',mAmount:'আমার মোট টাকা',mRateNeed:'মোট টাকা দেখতে মিল রেট লিখুন।',mRateAskT:'মিল রেট বদলাবেন?',mRateAsk:(m,a,b)=>`${D(m)} মাসের মিল রেট ${fm(a)}। আপনি কি এটা বদলে ${fm(b)} করতে চান?`,mRateSaved:'মিল রেট সেভ হয়েছে।',mRateA:'রেট পরিবর্তন',mRateCalc:(t,r)=>`${cn(t)}টি মিল × ${fm(r)}`});
+Object.assign(T.en,{meal:'Meal Count',mInfo:'Record how many meals you ate on each day. Tap a calendar day to add or edit.',mCal:'Calendar',mHdr:'Add / update meals',mCount:'Meals eaten',mTotal:'Total meals',mDays:'Days counted',mAvg:'Average per day',mList:'Meal list',mMeals:'Meals',mHist:'Edit history',mTime:'Time',mAct:'Action',mChange:'Change',mPdf:'Export PDF',mNone:'No meal entries this month.',mEmptyHist:'No history yet.',mAskT:'Change meal entry?',mAsk:(d,a,b)=>`On ${D(d)} you had ${cn(a)} meal(s). Do you want to change it to ${cn(b)}?`,mYes:'Yes, change',mNo:'No',mDelT:'Delete meal entry?',mDelQ:(d,c)=>`The entry for ${D(d)} (${cn(c)} meals) will be deleted. Continue?`,mAdd:'Added',mEdit:'Edited',mDelA:'Deleted',mNoChange:'Nothing changed.',mSaved:'Meal saved.',mDeleted:'Meal entry deleted.',mPdfTitle:'Meal Report',mLink:'Copy online link',mLinkDone:'Online link copied.',mRateH:'Meal rate of this month',mRate:'Meal rate (BDT per meal)',mRateSave:'Save rate',mRateL:'Meal rate',mAmount:'My total amount',mRateNeed:'Enter the meal rate to see your total amount.',mRateAskT:'Change meal rate?',mRateAsk:(m,a,b)=>`The meal rate for ${D(m)} is ${fm(a)}. Do you want to change it to ${fm(b)}?`,mRateSaved:'Meal rate saved.',mRateA:'Rate changed',mRateCalc:(t,r)=>`${cn(t)} meals × ${fm(r)}`});
+Object.assign(T.bn,{meal:'মিল হিসাব',mInfo:'কোন দিন কয়টি মিল খেয়েছেন তা লিখে রাখুন। ক্যালেন্ডারের যেকোনো দিনে ট্যাপ করে যোগ বা বদলান।',mCal:'ক্যালেন্ডার',mHdr:'মিল যোগ / পরিবর্তন',mCount:'কয়টি মিল খেলাম',mTotal:'মোট মিল',mDays:'যত দিনের হিসাব',mAvg:'দিনে গড়',mList:'মিলের তালিকা',mMeals:'মিল',mHist:'পরিবর্তনের ইতিহাস',mTime:'সময়',mAct:'কাজ',mChange:'পরিবর্তন',mPdf:'PDF এক্সপোর্ট',mNone:'এই মাসে কোনো মিলের হিসাব নেই।',mEmptyHist:'এখনও কোনো ইতিহাস নেই।',mAskT:'মিলের হিসাব বদলাবেন?',mAsk:(d,a,b)=>`${D(d)} তারিখে আগে ${cn(a)}টি মিল ছিল। আপনি কি এটা বদলে ${cn(b)}টি করতে চান?`,mYes:'হ্যাঁ, বদলান',mNo:'না',mDelT:'মিলের হিসাব মুছবেন?',mDelQ:(d,c)=>`${D(d)} তারিখের হিসাব (${cn(c)}টি মিল) মুছে যাবে। চালিয়ে যাবেন?`,mAdd:'যোগ',mEdit:'পরিবর্তন',mDelA:'মুছে ফেলা',mNoChange:'কিছু বদলায়নি।',mSaved:'মিল সেভ হয়েছে।',mDeleted:'মিলের হিসাব মুছে ফেলা হয়েছে।',mPdfTitle:'মিল রিপোর্ট',mLink:'অনলাইন লিংক কপি',mLinkDone:'অনলাইন লিংক কপি হয়েছে।',mRateH:'এই মাসের মিল রেট',mRate:'মিল রেট (প্রতি মিলে BDT)',mRateSave:'রেট সেভ করুন',mRateL:'মিল রেট',mAmount:'আমার মোট টাকা',mRateNeed:'মোট টাকা দেখতে মিল রেট লিখুন।',mRateAskT:'মিল রেট বদলাবেন?',mRateAsk:(m,a,b)=>`${D(m)} মাসের মিল রেট ${fm(a)}। আপনি কি এটা বদলে ${fm(b)} করতে চান?`,mRateSaved:'মিল রেট সেভ হয়েছে।',mRateA:'রেট পরিবর্তন',mRateCalc:(t,r)=>`${cn(t)}টি মিল × ${fm(r)}`});
 var meals=[],mealHist=[],mealRates={};
 const cn=n=>D(String(Math.round((+n||0)*100)/100));
 $('mMonth').value=todayS().slice(0,7);$('mDate').value=todayS();
@@ -1184,12 +1184,32 @@ function mealView(){
     tr.append(el('td',null,D(new Date(h.createdMs||Date.now()).toLocaleString(loc))),el('td',null,D(h.date)),el('td',null,act),el('td',null,chg));return tr;
   }):[none(4,tx('mEmptyHist'))]));
 }
+async function shareMeal(month,list,rate){
+  if(!navigator.onLine)throw new Error(tx('noNet'));
+  const key='meal-'+month,mref=doc(db,'users',uid,'meta','share');
+  let id=((await waitFor(getDoc(mref))).data()||{})[key];
+  if(!id){id=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');await waitFor(setDoc(mref,{[key]:id},{merge:true}))}
+  const json=JSON.stringify({month,rate,rows:list.map(x=>[x.date,x.count,x.note])});
+  await waitFor(setDoc(doc(db,'publicMeal',id),{owner:uid,json,updatedAt:serverTimestamp()}));
+  return SITE+'meal.html?id='+id;
+}
+$('mLink').onclick=async()=>{
+  const m=$('mMonth').value||todayS().slice(0,7),list=meals.filter(x=>x.date.startsWith(m)).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!list.length)return toast(tx('mNone'),'info');
+  const b=$('mLink');b.disabled=true;b.classList.add('busy');
+  try{const url=await shareMeal(m,list,+mealRates[m]||0);try{await navigator.clipboard.writeText(url);toast(tx('mLinkDone'),'success')}catch(x){prompt('Link',url)}}
+  catch(e){toast(tx('saveFail')+' '+(e.code||e.message||e),'error')}
+  b.disabled=false;b.classList.remove('busy');
+};
 /* PDF: summary + calendar picture + list */
 $('mPdf').onclick=async()=>{
   const m=$('mMonth').value||todayS().slice(0,7);
   const list=meals.filter(x=>x.date.startsWith(m)).sort((a,b)=>a.date.localeCompare(b.date));
   if(!list.length)return toast(tx('mNone'),'info');
   const btn=$('mPdf');btn.disabled=true;btn.classList.add('busy');
+  let qr=null,url='';
+  try{url=await shareMeal(m,list,+mealRates[m]||0);await waitFor(loadQr());qr=window.qrcode(0,'M');qr.addData(url);qr.make()}
+  catch(e){qr=null;url='';toast(tx('xNoQr')+' '+(e.code||e.message||''),'warning',8000)}
   try{
     const FF='"DL Noto Digits","Hind Siliguri","Segoe UI",Arial,sans-serif';
     try{await Promise.all([400,600,700].flatMap(w=>[document.fonts.load(w+' 20px "Hind Siliguri"','আ1Aa'),document.fonts.load(w+' 20px "DL Noto Digits"','০১২৩৪৫৬৭৮৯')]))}catch(x){}
@@ -1210,7 +1230,13 @@ $('mPdf').onclick=async()=>{
     const tot=list.reduce((t,x)=>t+x.count,0);
     newPage(true);
     put('Daily Ledger',M,94,700,48,NAVY);put(tx('mPdfTitle')+' · '+mlabel,M,140,600,25,'#2f4a7e');
-    put(tx('pdfGen')+': '+D(todayS()),W-M,128,500,21,'#2f4a7e','right');
+    if(qr){
+      const n=qr.getModuleCount(),sz=Math.floor(136/n),tw=sz*n,x0=W-M-tw-12,bx=x0-12;
+      rect(bx,14,tw+24,tw+24,'#fff');cx.fillStyle='#000';
+      for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qr.isDark(r,k))cx.fillRect(x0+k*sz,26+r*sz,sz,sz);
+      put(tx('xScan'),bx-18,92,600,20,NAVY,'right');
+      put(tx('pdfGen')+': '+D(todayS()),bx-18,128,500,21,'#2f4a7e','right');
+    }else put(tx('pdfGen')+': '+D(todayS()),W-M,128,500,21,'#2f4a7e','right');
     /* summary cards */
     const gap=24,bw=(CW-2*gap)/3,bh=116;
     [[tx('mTotal'),cn(tot)],[tx('mDays'),cn(list.length)],[tx('mAvg'),cn(tot/list.length)]].forEach((b,i)=>{
@@ -1264,10 +1290,10 @@ $('mPdf').onclick=async()=>{
       rect(M,H-84,CW,1,LINE);
       put('© 2026 Daily Ledger · Powered by Farhan Tanzid Shiyam',M,H-46,400,20,MUTE);
       put(tx('pdfPage',i+1,pages.length),W-M,H-46,500,20,MUTE,'right');
-      put(SITE,M,H-18,500,20,PRI);
+      put(url||SITE,M,H-18,500,18,PRI);
     });
     const jpgs=pages.map(p=>Uint8Array.from(atob(p.toDataURL('image/jpeg',.92).split(',')[1]),ch=>ch.charCodeAt(0)));
-    dlFile(buildPdf(jpgs,Math.round(W*S),Math.round(H*S)),'Meal_Count_'+m+'.pdf','application/pdf');
+    dlFile(buildPdf(jpgs,Math.round(W*S),Math.round(H*S),url),'Meal_Count_'+m+'.pdf','application/pdf');
     toast(tx('pdfDone'),'success');
   }catch(e){toast(tx('pdfFail')+' '+(e.message||e),'error')}
   btn.disabled=false;btn.classList.remove('busy');

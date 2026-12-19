@@ -5,7 +5,7 @@
 <script>
 (function(){
   var p=new URLSearchParams(location.search).get('p');
-  var base=location.pathname.replace(/(?:index\.html|dashboard|add-expense|add-balance|history|settings|deposits|meal-bazar)\/?$/,'');
+  var base=location.pathname.replace(/(?:index\.html|dashboard|add-expense|add-balance|history|settings|deposits|meal-bazar|meal-count)\/?$/,'');
   if(base.slice(-1)!=='/')base+='/';
   window.__BASE=base;
   try{localStorage.setItem('ledger-base',base)}catch(e){}
@@ -162,6 +162,23 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
 .lnk{background:none;border:0;color:var(--link);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;padding:4px 0}.lnk:hover{text-decoration:underline}
 .sk span,.sk b,.sk small{display:block;border-radius:4px;color:transparent;background:linear-gradient(90deg,var(--alt),var(--border),var(--alt));background-size:200% 100%;animation:sh 1.2s linear infinite}
 .sk span{height:12px;width:55%}.sk b{height:24px;width:75%;margin:8px 0}.sk small{height:10px;width:40%}
+
+/* meal count */
+#app[data-v=meal]>[data-view=meal]{display:block}
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.mcal>b{font-size:11px;color:var(--muted);padding-bottom:2px}
+.mday{min-height:54px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);font:inherit;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px}
+.mday:hover{border-color:var(--primary)}
+.mday.today{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.mday.has{background:color-mix(in srgb,var(--primary) 14%,var(--panel));border-color:var(--primary)}
+.mday b{background:var(--primary);color:#fff;border-radius:99px;min-width:22px;padding:0 6px;font-size:12px;line-height:20px}
+.mchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.mchips .btn{padding:5px 12px}
+.mq{border:1px solid var(--border);background:var(--alt);color:var(--text);padding:12px 14px;font-size:14px;border-radius:4px}
+#mdlg{width:min(480px,calc(100vw - 16px));border:1px solid var(--border);border-radius:12px;background:var(--panel);box-shadow:0 8px 28px rgba(0,0,0,.16);opacity:0;transform:translateY(6px);transition:transform .18s var(--sm-ease),opacity .16s ease,display .18s allow-discrete,overlay .18s allow-discrete}
+#mdlg[open]{opacity:1;transform:none}
+@starting-style{#mdlg[open]{opacity:0;transform:translateY(6px)}}
+@media(max-width:600px){.mday{min-height:46px}}
 </style>
 </head>
 <body>
@@ -176,6 +193,7 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
   <button type="button" class="nav" data-go="hist" data-i18n-title="hist" title="History"><i class="fas fa-list"></i><span data-i18n="hist">History</span></button>
   <button type="button" class="nav" data-go="dep" data-i18n-title="dep" title="Deposits"><i class="fas fa-piggy-bank"></i><span data-i18n="dep">Deposits</span></button>
   <button type="button" class="nav" data-go="baz" data-i18n-title="baz" title="Meal Bazar"><i class="fas fa-basket-shopping"></i><span data-i18n="baz">Meal Bazar</span></button>
+  <button type="button" class="nav" data-go="meal" data-i18n-title="meal" title="Meal Count"><i class="fas fa-utensils"></i><span data-i18n="meal">Meal Count</span></button>
   <button type="button" class="nav" data-go="set" data-i18n-title="set" title="Settings & Backup"><i class="fas fa-gear"></i><span data-i18n="set">Settings &amp; Backup</span></button>
   <div class="bot">
     <button type="button" class="nav" id="inst" data-i18n-title="install" title="Install app"><i class="fas fa-download"></i><span data-i18n="install">Install app</span></button>
@@ -253,6 +271,20 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
     <div class="panel"><div class="ph" data-i18n="xList"></div><div class="pb"><div class="tw"><table><thead><tr><th data-i18n="th_date"></th><th data-i18n="xName"></th><th data-i18n="xFor"></th><th data-i18n="th_amount"></th><th data-i18n="th_actions"></th></tr></thead><tbody id="depList"></tbody></table></div></div></div>
   </section>
 
+  <section data-view="meal">
+    <p style="color:var(--muted);font-size:13px;margin-bottom:10px" data-i18n="mInfo"></p>
+    <div class="g" style="margin-bottom:12px;max-width:260px"><label for="mMonth" data-i18n="month">Month</label><input id="mMonth" type="month"></div>
+    <div class="cards" id="mCards" style="margin-bottom:12px"></div>
+    <div class="panel" style="margin-bottom:12px"><div class="ph"><i class="fas fa-calendar-days"></i><span data-i18n="mCal"></span></div><div class="pb"><div class="mcal" id="mCalG"></div></div></div>
+    <form class="panel" id="mF" autocomplete="off" style="margin-bottom:12px"><div class="ph"><i class="fas fa-utensils"></i><span data-i18n="mHdr"></span></div><div class="pb grid">
+      <div class="g"><label for="mDate" data-i18n="th_date">Date</label><input id="mDate" type="date" required></div>
+      <div class="g"><label for="mCnt" data-i18n="mCount"></label><input id="mCnt" type="number" inputmode="decimal" min="0.5" max="20" step="0.5" required><div class="mchips" id="mChips"><button type="button" class="btn" data-n="1">1</button><button type="button" class="btn" data-n="2">2</button><button type="button" class="btn" data-n="3">3</button></div></div>
+      <div class="g full"><label for="mNote" data-i18n="th_note">Note</label><input id="mNote" maxlength="200"></div>
+      <div class="actions"><button type="reset" class="btn" data-i18n="cancel">Cancel</button><button class="btn" data-i18n="xSave">Save</button></div></div></form>
+    <div class="panel" style="margin-bottom:12px"><div class="ph"><i class="fas fa-list"></i><span data-i18n="mList"></span></div><div class="pb"><div class="actions" style="margin:0 0 8px"><button type="button" class="btn" id="mPdf"><i class="fas fa-file-pdf"></i> <span data-i18n="mPdf"></span></button></div><div class="tw" style="margin-top:0"><table><thead><tr><th data-i18n="th_date"></th><th class="n" data-i18n="mMeals"></th><th data-i18n="th_note"></th><th data-i18n="th_actions"></th></tr></thead><tbody id="mList"></tbody></table></div></div></div>
+    <div class="panel"><div class="ph"><i class="fas fa-clock-rotate-left"></i><span data-i18n="mHist"></span></div><div class="pb"><div class="tw" style="margin-top:0"><table><thead><tr><th data-i18n="mTime"></th><th data-i18n="th_date"></th><th data-i18n="mAct"></th><th data-i18n="mChange"></th></tr></thead><tbody id="mHistL"></tbody></table></div></div></div>
+  </section>
+
   <section data-view="baz">
     <p style="color:var(--muted);font-size:13px;margin-bottom:10px" data-i18n="bazInfo"></p>
     <div class="cards" id="bazSum" style="margin-bottom:12px"></div>
@@ -304,6 +336,8 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
 
 <dialog id="wdlg" aria-labelledby="wt"><div class="mh"><span id="wt" data-i18n="wipeTitle">Clear All Data</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="wmsg"></div><label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-weight:500"><input type="checkbox" id="wbk" checked style="width:auto;min-height:0"> <span data-i18n="wipeBk">Download a backup first (recommended)</span></label><div class="g" style="margin-top:12px"><label for="wtype" data-i18n="wipeType">Type DELETE to confirm</label><input id="wtype" autocomplete="off" autocapitalize="characters" spellcheck="false"></div></div><div class="mf"><button type="button" class="btn" data-v="no" data-i18n="cancel">Cancel</button><button type="button" class="btn dng" id="wgo" data-v="yes" disabled data-i18n="wipeGo">Delete Everything</button></div></dialog>
 
+<dialog id="mdlg" aria-labelledby="mdt"><div class="mh"><span id="mdt"></span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="mq" id="mdm"></div></div><div class="mf"><button type="button" class="btn" data-v="no" data-i18n="mNo">No</button><button type="button" class="btn" id="mdy" data-v="yes"></button></div></dialog>
+
 <dialog id="cdlg" aria-labelledby="ct"><div class="mh"><span id="ct" data-i18n="dlgTitle">Delete Expense</span><button type="button" class="mx" data-v="no" aria-label="Close">✕</button></div><div class="mb"><div class="wb" id="cmsg"></div></div><div class="mf"><button type="button" class="btn" data-v="no" data-i18n="cancel">Cancel</button><button type="button" class="btn dng" data-v="yes" data-i18n="del">Delete</button></div></dialog>
 <div id="toasts" aria-live="polite"></div>
 <footer>© 2026 Daily Ledger<br>Powered by <a href="https://wa.me/8801319362189" target="_blank" rel="noopener" style="font-weight:600;color:var(--link);text-decoration:none">Farhan Tanzid Shiyam</a><br><small class="ver" style="opacity:.55"></small></footer>
@@ -312,7 +346,7 @@ html:not(.can-install) #inst,html:not(.can-install) #inst2{display:none}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,getDoc,setDoc,deleteDoc,writeBatch,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,getDoc,setDoc,deleteDoc,writeBatch,serverTimestamp,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 /* ========= 1) PUT YOUR FIREBASE CONFIG HERE ========= */
 const firebaseConfig={
@@ -456,7 +490,7 @@ $('out').onclick=()=>signOut(auth);
 
 if(configured)onAuthStateChanged(auth,u=>{
   hideSplash();
-  unsub.forEach(f=>f());unsub=[];items=[];funds=[];deps=[];bazars=[];resetX();gotFirst=false;pending=false;fromCache=true;
+  unsub.forEach(f=>f());unsub=[];items=[];funds=[];deps=[];bazars=[];meals=[];mealHist=[];resetX();gotFirst=false;pending=false;fromCache=true;
   uid=u?u.uid:null;
   $('app').hidden=!u;$('in').hidden=!!u;
   document.body.classList.toggle('has-side',!!u);
@@ -477,6 +511,8 @@ if(configured)onAuthStateChanged(auth,u=>{
     if(kind==='dep')deps=list;else bazars=list;
     renderAll();
   },e=>toast(tx('couldNotLoad')+' '+e.message,'error'))));
+  unsub.push(onSnapshot(collection(db,'users',uid,'meals'),s=>{meals=s.docs.map(d=>{const x=d.data();return {id:d.id,date:x.date||d.id,count:+x.count||0,note:x.note||''}});mealView()},e=>toast(tx('couldNotLoad')+' '+e.message,'error')));
+  unsub.push(onSnapshot(query(collection(db,'users',uid,'mealHistory'),orderBy('createdMs','desc'),limit(100)),s=>{mealHist=s.docs.map(d=>d.data());mealView()},()=>{}));
   unsub.push(onSnapshot(setRef(),s=>{
     const d=s.data()||{};
     settings={own:Array.isArray(d.categories)&&d.categories.length?d.categories:DEF_CATS.slice(),budget:+d.budget||0};
@@ -496,7 +532,7 @@ function moveOld(docs){
 const wide=matchMedia('(min-width:900px)');
 document.body.classList.toggle('side-open',wide.matches);
 $('burger').onclick=()=>document.body.classList.toggle('side-open');
-const VIEWS={dep:1,baz:1,dash:1,add:1,fund:1,hist:1,set:1};
+const VIEWS={meal:1,dep:1,baz:1,dash:1,add:1,fund:1,hist:1,set:1};
 function show(v){
   if(!VIEWS[v])v='dash';
   if(v!=='add'&&editId!==null)resetForm();
@@ -507,7 +543,7 @@ function show(v){
   scrollTo(0,0);
 }
 const BASE=window.__BASE||'/';
-const PATHS={dep:'deposits',baz:'meal-bazar',dash:'dashboard',add:'add-expense',fund:'add-balance',hist:'history',set:'settings'};
+const PATHS={meal:'meal-count',dep:'deposits',baz:'meal-bazar',dash:'dashboard',add:'add-expense',fund:'add-balance',hist:'history',set:'settings'};
 const ROUTE_OF=Object.fromEntries(Object.entries(PATHS).map(([k,v])=>[v,k]));
 function routeNow(){const p=location.pathname.slice(BASE.length).replace(/\/+$/,'');return ROUTE_OF[p]||'dash'}
 function go(v){if(!PATHS[v])v='dash';const u=BASE+PATHS[v];if(location.pathname!==u)history.pushState(null,'',u);show(v)}
@@ -649,7 +685,7 @@ function fundView(){
 }
 
 /* ---------- render ---------- */
-function renderAll(){extra();fillCats();dash();hist();fundView()}
+function renderAll(){extra();fillCats();dash();hist();fundView();mealView()}
 function dash(){
   if(!gotFirst){
     $('cards').replaceChildren(...[0,1,2,3].map(()=>{const d=el('div','card sk');d.append(el('span'),el('b'),el('small'));return d}));
@@ -1051,6 +1087,162 @@ $('bazPrint').onclick=async()=>{
 };
 Object.assign(T.en,{xPrint:'Print list (PDF)',xScan:'Scan to view online',xNoQr:'PDF made without QR:'});
 Object.assign(T.bn,{xPrint:'লিস্ট প্রিন্ট (PDF)',xScan:'অনলাইনে দেখতে স্ক্যান করুন',xNoQr:'QR ছাড়া PDF হয়েছে:'});
+
+/* ---------- meal count: days + meals, calendar, edit confirm, server history, PDF ---------- */
+Object.assign(T.en,{meal:'Meal Count',mInfo:'Record how many meals you ate on each day. Tap a calendar day to add or edit.',mCal:'Calendar',mHdr:'Add / update meals',mCount:'Meals eaten',mTotal:'Total meals',mDays:'Days counted',mAvg:'Average per day',mList:'Meal list',mMeals:'Meals',mHist:'Edit history',mTime:'Time',mAct:'Action',mChange:'Change',mPdf:'Export PDF',mNone:'No meal entries this month.',mEmptyHist:'No history yet.',mAskT:'Change meal entry?',mAsk:(d,a,b)=>`On ${D(d)} you had ${cn(a)} meal(s). Do you want to change it to ${cn(b)}?`,mYes:'Yes, change',mNo:'No',mDelT:'Delete meal entry?',mDelQ:(d,c)=>`The entry for ${D(d)} (${cn(c)} meals) will be deleted. Continue?`,mAdd:'Added',mEdit:'Edited',mDelA:'Deleted',mNoChange:'Nothing changed.',mSaved:'Meal saved.',mDeleted:'Meal entry deleted.',mPdfTitle:'Meal Report'});
+Object.assign(T.bn,{meal:'মিল হিসাব',mInfo:'কোন দিন কয়টি মিল খেয়েছেন তা লিখে রাখুন। ক্যালেন্ডারের যেকোনো দিনে ট্যাপ করে যোগ বা বদলান।',mCal:'ক্যালেন্ডার',mHdr:'মিল যোগ / পরিবর্তন',mCount:'কয়টি মিল খেলাম',mTotal:'মোট মিল',mDays:'যত দিনের হিসাব',mAvg:'দিনে গড়',mList:'মিলের তালিকা',mMeals:'মিল',mHist:'পরিবর্তনের ইতিহাস',mTime:'সময়',mAct:'কাজ',mChange:'পরিবর্তন',mPdf:'PDF এক্সপোর্ট',mNone:'এই মাসে কোনো মিলের হিসাব নেই।',mEmptyHist:'এখনও কোনো ইতিহাস নেই।',mAskT:'মিলের হিসাব বদলাবেন?',mAsk:(d,a,b)=>`${D(d)} তারিখে আগে ${cn(a)}টি মিল ছিল। আপনি কি এটা বদলে ${cn(b)}টি করতে চান?`,mYes:'হ্যাঁ, বদলান',mNo:'না',mDelT:'মিলের হিসাব মুছবেন?',mDelQ:(d,c)=>`${D(d)} তারিখের হিসাব (${cn(c)}টি মিল) মুছে যাবে। চালিয়ে যাবেন?`,mAdd:'যোগ',mEdit:'পরিবর্তন',mDelA:'মুছে ফেলা',mNoChange:'কিছু বদলায়নি।',mSaved:'মিল সেভ হয়েছে।',mDeleted:'মিলের হিসাব মুছে ফেলা হয়েছে।',mPdfTitle:'মিল রিপোর্ট'});
+var meals=[],mealHist=[];
+const cn=n=>D(String(Math.round((+n||0)*100)/100));
+$('mMonth').value=todayS().slice(0,7);$('mDate').value=todayS();
+$('mMonth').onchange=()=>mealView();
+$('mF').onreset=()=>setTimeout(()=>{$('mDate').value=todayS()});
+$('mChips').onclick=e=>{const n=e.target.dataset.n;if(n)$('mCnt').value=n};
+const mDlg=$('mdlg');let mDown=null;
+mDlg.addEventListener('pointerdown',e=>{mDown=e.target});
+mDlg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)mDlg.close(b.dataset.v);else if(e.target===mDlg&&mDown===mDlg)mDlg.close('no')});
+function mAsk(title,msg,yes){
+  $('mdt').textContent=title;$('mdm').textContent=msg;$('mdy').textContent=yes;mDlg.returnValue='';
+  return new Promise(r=>{mDlg.addEventListener('close',()=>r(mDlg.returnValue==='yes'),{once:true});mDlg.showModal()});
+}
+function mLog(w,action,date,oc,nc,on,nn){
+  w.set(doc(collection(db,'users',uid,'mealHistory')),{date,action,oldCount:oc,newCount:nc,oldNote:on||'',newNote:nn||'',createdMs:Date.now(),at:serverTimestamp()});
+}
+$('mF').onsubmit=async e=>{
+  e.preventDefault();if(!uid)return;
+  const date=$('mDate').value,count=Math.round((parseFloat($('mCnt').value)||0)*2)/2,note=$('mNote').value.trim();
+  if(!date)return toast(tx('chooseDate'),'error');
+  if(!(count>0&&count<=20))return toast(tx('badAmount'),'error');
+  const old=meals.find(x=>x.date===date);
+  if(old){
+    if(old.count===count&&(old.note||'')===note)return toast(tx('mNoChange'),'info');
+    if(!await mAsk(tx('mAskT'),tx('mAsk',date,old.count,count),tx('mYes')))return;
+  }
+  const w=writeBatch(db);
+  w.set(doc(db,'users',uid,'meals',date),{date,count,note,updatedAt:serverTimestamp(),...(old?{}:{createdMs:Date.now()})},{merge:true});
+  mLog(w,old?'edit':'add',date,old?old.count:null,count,old&&old.note,note);
+  w.commit().catch(x=>toast(tx('saveFail')+' '+x.message,'error'));
+  toast(tx('mSaved'),'success');
+  $('mNote').value='';
+};
+async function mDel(x){
+  if(!await mAsk(tx('mDelT'),tx('mDelQ',x.date,x.count),tx('del')))return;
+  const w=writeBatch(db);
+  w.delete(doc(db,'users',uid,'meals',x.id));
+  mLog(w,'delete',x.date,x.count,null,x.note,'');
+  w.commit().catch(e=>toast(tx('delFail')+' '+e.message,'error'));
+  toast(tx('mDeleted'),'success');
+}
+function mFill(x){$('mDate').value=x.date;$('mCnt').value=x.count;$('mNote').value=x.note||''}
+function mealView(){
+  const m=$('mMonth').value||todayS().slice(0,7);
+  const list=meals.filter(x=>x.date.startsWith(m)).sort((a,b)=>a.date.localeCompare(b.date));
+  const tot=list.reduce((t,x)=>t+x.count,0);
+  $('mCards').replaceChildren(...[[tx('mTotal'),cn(tot)],[tx('mDays'),cn(list.length)],[tx('mAvg'),cn(list.length?tot/list.length:0)]].map(([a,b])=>{const c=el('div','card');c.append(el('span',null,a),el('b',null,b));return c}));
+  /* calendar */
+  const [yy,mm]=m.split('-').map(Number),first=new Date(yy,mm-1,1).getDay(),days=new Date(yy,mm,0).getDate(),by={};list.forEach(x=>by[x.date]=x);
+  const cells=[];
+  for(let i=0;i<7;i++)cells.push(el('b',null,new Date(2026,0,4+i).toLocaleDateString(lang==='bn'?'bn-BD':'en-GB',{weekday:'short'})));
+  for(let i=0;i<first;i++)cells.push(el('span'));
+  for(let n=1;n<=days;n++){
+    const d=m+'-'+p2(n),x=by[d],b=el('button','mday'+(x?' has':'')+(d===todayS()?' today':''));b.type='button';
+    b.append(el('span',null,D(n)));if(x)b.append(el('b',null,cn(x.count)));
+    b.onclick=()=>{if(x)mFill(x);else{$('mDate').value=d;$('mCnt').value='';$('mNote').value=''}$('mCnt').focus();$('mF').scrollIntoView({block:'center'})};
+    cells.push(b);
+  }
+  $('mCalG').replaceChildren(...cells);
+  /* list */
+  const none=(n,t)=>{const tr=el('tr'),td=el('td',null,t);td.colSpan=n;tr.append(td);return tr};
+  $('mList').replaceChildren(...(list.length?list.map(x=>{
+    const tr=el('tr');tr.append(el('td',null,D(x.date)),el('td','n',cn(x.count)),el('td',null,x.note));
+    const td=el('td'),box=el('div','acts'),btn=(icon,label,fn)=>{const b=el('button','sb');b.type='button';b.setAttribute('aria-label',label);b.append(el('i','fas '+icon));b.onclick=fn;box.append(b)};
+    btn('fa-pen',tx('edit'),()=>{mFill(x);$('mF').scrollIntoView({block:'center'})});btn('fa-trash',tx('del'),()=>mDel(x));
+    td.append(box);tr.append(td);return tr;
+  }):[none(4,tx('mNone'))]));
+  /* server history */
+  const loc=lang==='bn'?'bn-BD':'en-GB';
+  $('mHistL').replaceChildren(...(mealHist.length?mealHist.slice(0,50).map(h=>{
+    const tr=el('tr'),act={add:tx('mAdd'),edit:tx('mEdit'),delete:tx('mDelA')}[h.action]||h.action;
+    const chg=h.action==='add'?'+ '+cn(h.newCount):h.action==='delete'?cn(h.oldCount)+' → —':cn(h.oldCount)+' → '+cn(h.newCount);
+    tr.append(el('td',null,D(new Date(h.createdMs||Date.now()).toLocaleString(loc))),el('td',null,D(h.date)),el('td',null,act),el('td',null,chg));return tr;
+  }):[none(4,tx('mEmptyHist'))]));
+}
+/* PDF: summary + calendar picture + list */
+$('mPdf').onclick=async()=>{
+  const m=$('mMonth').value||todayS().slice(0,7);
+  const list=meals.filter(x=>x.date.startsWith(m)).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!list.length)return toast(tx('mNone'),'info');
+  const btn=$('mPdf');btn.disabled=true;btn.classList.add('busy');
+  try{
+    const FF='"DL Noto Digits","Hind Siliguri","Segoe UI",Arial,sans-serif';
+    try{await Promise.all([400,600,700].flatMap(w=>[document.fonts.load(w+' 20px "Hind Siliguri"','আ1Aa'),document.fonts.load(w+' 20px "DL Noto Digits"','০১২৩৪৫৬৭৮৯')]))}catch(x){}
+    const W=1240,H=1754,M=80,CW=W-2*M,BOT=H-110,S=1.5,pages=[];
+    const INK='#1f2328',MUTE='#6b7580',LINE='#e3e8ee',PRI='#1f4e79',TINT='#eef4fb',SKY='#6CABDD',NAVY='#1C2C5B',ZEB='#f7f9fb';
+    let cv,cx,y;
+    const put=(t,x,yy,sz,w,col,al)=>{cx.font=w+' '+sz+'px '+FF;cx.fillStyle=col||INK;cx.textAlign=al||'left';cx.fillText(t,x,yy)};
+    const rect=(x,yy,w,h,c)=>{cx.fillStyle=c;cx.fillRect(x,yy,w,h)};
+    const ell=(t,maxW,sz,w)=>{cx.font=w+' '+sz+'px '+FF;t=String(t||'');if(cx.measureText(t).width<=maxW)return t;const a=Array.from(t);while(a.length>1&&cx.measureText(a.join('')+'…').width>maxW)a.pop();return a.join('')+'…'};
+    const newPage=first=>{
+      cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.round(H*S);
+      cx=cv.getContext('2d');cx.setTransform(S,0,0,S,0,0);cx.textBaseline='alphabetic';
+      rect(0,0,W,H,'#fff');pages.push(cv);
+      if(first){rect(0,0,W,184,SKY);rect(0,184,W,5,NAVY);y=230}
+      else{rect(0,0,W,10,SKY);put('Daily Ledger',M,66,700,24,NAVY);rect(M,84,CW,1,LINE);y=124}
+    };
+    const mlabel=new Intl.DateTimeFormat(lang==='bn'?'bn-BD':'en-GB',{month:'long',year:'numeric'}).format(new Date(+m.slice(0,4),+m.slice(5,7)-1,1));
+    const tot=list.reduce((t,x)=>t+x.count,0);
+    newPage(true);
+    put('Daily Ledger',M,94,700,48,NAVY);put(tx('mPdfTitle')+' · '+mlabel,M,140,600,25,'#2f4a7e');
+    put(tx('pdfGen')+': '+D(todayS()),W-M,128,500,21,'#2f4a7e','right');
+    /* summary cards */
+    const gap=24,bw=(CW-2*gap)/3,bh=116;
+    [[tx('mTotal'),cn(tot)],[tx('mDays'),cn(list.length)],[tx('mAvg'),cn(tot/list.length)]].forEach((b,i)=>{
+      const x=M+i*(bw+gap);cx.fillStyle=i===0?TINT:'#fff';cx.strokeStyle=i===0?'#cfe0f1':LINE;cx.lineWidth=1.5;cx.beginPath();cx.roundRect?cx.roundRect(x,y,bw,bh,16):cx.rect(x,y,bw,bh);cx.fill();cx.stroke();
+      put(b[0],x+26,y+44,500,21,MUTE);put(b[1],x+26,y+92,700,36,i===0?PRI:INK);
+    });
+    y+=bh+50;
+    /* calendar picture */
+    const [yy,mm]=m.split('-').map(Number),first=new Date(yy,mm-1,1).getDay(),days=new Date(yy,mm,0).getDate(),by={};list.forEach(x=>by[x.date]=x);
+    const rows=Math.ceil((first+days)/7),cw=CW/7,ch=96;
+    rect(M,y-25,6,34,PRI);put(tx('mCal')+' · '+mlabel,M+22,y,700,28);y+=26;
+    for(let i=0;i<7;i++)put(new Date(2026,0,4+i).toLocaleDateString(lang==='bn'?'bn-BD':'en-GB',{weekday:'short'}),M+i*cw+cw/2,y+22,600,20,MUTE,'center');
+    y+=36;
+    for(let r=0;r<rows;r++)for(let c=0;c<7;c++){
+      const n=r*7+c-first+1,x=M+c*cw,yy2=y+r*ch;
+      cx.strokeStyle=LINE;cx.lineWidth=1.5;cx.strokeRect(x,yy2,cw,ch);
+      if(n<1||n>days){rect(x+1,yy2+1,cw-2,ch-2,ZEB);continue}
+      const e=by[m+'-'+p2(n)];
+      if(e)rect(x+1,yy2+1,cw-2,ch-2,TINT);
+      put(D(n),x+12,yy2+28,400,20,MUTE);
+      if(e){cx.fillStyle=PRI;cx.beginPath();cx.arc(x+cw/2,yy2+60,22,0,Math.PI*2);cx.fill();put(cn(e.count),x+cw/2,yy2+68,700,22,'#fff','center')}
+    }
+    y+=rows*ch+54;
+    /* list */
+    const c1=240,c2=170,c3=CW-c1-c2;
+    const head=()=>{rect(M,y,CW,54,TINT);put(tx('th_date'),M+16,y+36,700,20,PRI);put(tx('mMeals'),M+c1+c2-16,y+36,700,20,PRI,'right');put(tx('th_note'),M+c1+c2+24,y+36,700,20,PRI);y+=54};
+    if(y+34+54+60>BOT)newPage(false);
+    rect(M,y-25,6,34,PRI);put(tx('mList'),M+22,y,700,28);y+=16;head();
+    list.forEach((x,i)=>{
+      if(y+52>BOT){newPage(false);head()}
+      if(i%2)rect(M,y,CW,52,ZEB);
+      put(D(x.date),M+16,y+35,400,22);put(cn(x.count),M+c1+c2-16,y+35,600,22,INK,'right');put(ell(x.note,c3-40,22,400),M+c1+c2+24,y+35,400,22);
+      y+=52;
+    });
+    if(y+70>BOT)newPage(false);
+    y+=14;rect(M,y,CW,60,PRI);put(tx('mTotal'),M+20,y+40,700,24,'#fff');put(cn(tot),M+c1+c2-16,y+40,700,26,'#fff','right');
+    /* footers */
+    pages.forEach((p,i)=>{
+      cx=p.getContext('2d');
+      rect(M,H-84,CW,1,LINE);
+      put('© 2026 Daily Ledger · Powered by Farhan Tanzid Shiyam',M,H-46,400,20,MUTE);
+      put(tx('pdfPage',i+1,pages.length),W-M,H-46,500,20,MUTE,'right');
+      put(SITE,M,H-18,500,20,PRI);
+    });
+    const jpgs=pages.map(p=>Uint8Array.from(atob(p.toDataURL('image/jpeg',.92).split(',')[1]),ch=>ch.charCodeAt(0)));
+    dlFile(buildPdf(jpgs,Math.round(W*S),Math.round(H*S)),'Meal_Count_'+m+'.pdf','application/pdf');
+    toast(tx('pdfDone'),'success');
+  }catch(e){toast(tx('pdfFail')+' '+(e.message||e),'error')}
+  btn.disabled=false;btn.classList.remove('busy');
+};
 
 /* ---------- language toggle ---------- */
 $('lang').onclick=$('lang2').onclick=()=>{

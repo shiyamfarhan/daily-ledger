@@ -805,7 +805,7 @@ $('wipe').onclick=async()=>{
 };
 
 /* ---------- PDF report (drawn with the page fonts, so Bangla is exact; no print dialog) ---------- */
-function buildPdf(jpgs,w,h,link){
+function buildPdf(jpgs,w,h,link,lr){
   const PW=595.28,PH=841.89,enc=new TextEncoder(),parts=[],off=[];let len=0,n=jpgs.length;
   const push=d=>{const u=typeof d==='string'?enc.encode(d):d;parts.push(u);len+=u.length};
   const obj=(i,body)=>{off[i]=len;push(i+' 0 obj\n');push(body);push('\nendobj\n')};
@@ -814,7 +814,7 @@ function buildPdf(jpgs,w,h,link){
   obj(2,'<< /Type /Pages /Kids ['+jpgs.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] /Count '+n+' >>');
   jpgs.forEach((j,i)=>{
     const pg=3+3*i,ct=4+3*i,im=5+3*i,cs='q '+PW+' 0 0 '+PH+' 0 0 cm /Im0 Do Q';
-    obj(pg,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+ct+' 0 R'+(link?' /Annots [<< /Type /Annot /Subtype /Link /Rect [36 18 480 34] /Border [0 0 0] /A << /S /URI /URI ('+link+') >> >>]':'')+' >>');
+    obj(pg,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+ct+' 0 R'+(link?' /Annots [<< /Type /Annot /Subtype /Link /Rect ['+(lr||[36,18,480,34]).join(' ')+'] /Border [0 0 0] /A << /S /URI /URI ('+link+') >> >>]':'')+' >>');
     obj(ct,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
     off[im]=len;push(im+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+j.length+' >>\nstream\n');push(j);push('\nendstream\nendobj\n');
   });
@@ -1080,7 +1080,7 @@ $('bazPrint').onclick=async()=>{
     });
     if(y+20>H-120)page();
     put(tx('xAll')+': '+fm(sum(list)),W-80,y+20,30,true,true);
-    pages.forEach((p,i)=>{g=p.getContext('2d');line(H-90);if(url)put(url,80,H-48,18);put(tx('pdfPage',i+1,pages.length),W-80,H-48,22,false,true)});
+    pages.forEach((p,i)=>{g=p.getContext('2d');line(H-90);if(url){const lb=tx('mView');g.font='700 22px '+FF;g.textAlign='left';g.fillStyle='#1f4e79';g.fillText(lb,80,H-48);g.fillRect(80,H-42,g.measureText(lb).width,2)}put(tx('pdfPage',i+1,pages.length),W-80,H-48,22,false,true)});
     const jpgs=pages.map(p=>Uint8Array.from(atob(p.toDataURL('image/jpeg',.92).split(',')[1]),ch=>ch.charCodeAt(0)));
     dlFile(buildPdf(jpgs,W,H,url),'Meal_Bazar_'+(m||'All')+'.pdf','application/pdf');
     toast(tx('pdfDone'),'success');
@@ -1091,8 +1091,8 @@ Object.assign(T.en,{xPrint:'Print list (PDF)',xScan:'Scan to view online',xNoQr:
 Object.assign(T.bn,{xPrint:'লিস্ট প্রিন্ট (PDF)',xScan:'অনলাইনে দেখতে স্ক্যান করুন',xNoQr:'QR ছাড়া PDF হয়েছে:'});
 
 /* ---------- meal count: days + meals, calendar, edit confirm, server history, PDF ---------- */
-Object.assign(T.en,{meal:'Meal Count',mInfo:'Record how many meals you ate on each day. Tap a calendar day to add or edit.',mCal:'Calendar',mHdr:'Add / update meals',mCount:'Meals eaten',mTotal:'Total meals',mDays:'Days counted',mAvg:'Average per day',mList:'Meal list',mMeals:'Meals',mHist:'Edit history',mTime:'Time',mAct:'Action',mChange:'Change',mPdf:'Export PDF',mNone:'No meal entries this month.',mEmptyHist:'No history yet.',mAskT:'Change meal entry?',mAsk:(d,a,b)=>`On ${D(d)} you had ${cn(a)} meal(s). Do you want to change it to ${cn(b)}?`,mYes:'Yes, change',mNo:'No',mDelT:'Delete meal entry?',mDelQ:(d,c)=>`The entry for ${D(d)} (${cn(c)} meals) will be deleted. Continue?`,mAdd:'Added',mEdit:'Edited',mDelA:'Deleted',mNoChange:'Nothing changed.',mSaved:'Meal saved.',mDeleted:'Meal entry deleted.',mPdfTitle:'Meal Report',mLink:'Copy online link',mLinkDone:'Online link copied.',mRateH:'Meal rate of this month',mRate:'Meal rate (BDT per meal)',mRateSave:'Save rate',mRateL:'Meal rate',mAmount:'My total amount',mRateNeed:'Enter the meal rate to see your total amount.',mRateAskT:'Change meal rate?',mRateAsk:(m,a,b)=>`The meal rate for ${D(m)} is ${fm(a)}. Do you want to change it to ${fm(b)}?`,mRateSaved:'Meal rate saved.',mRateA:'Rate changed',mRateCalc:(t,r)=>`${cn(t)} meals × ${fm(r)}`});
-Object.assign(T.bn,{meal:'মিল হিসাব',mInfo:'কোন দিন কয়টি মিল খেয়েছেন তা লিখে রাখুন। ক্যালেন্ডারের যেকোনো দিনে ট্যাপ করে যোগ বা বদলান।',mCal:'ক্যালেন্ডার',mHdr:'মিল যোগ / পরিবর্তন',mCount:'কয়টি মিল খেলাম',mTotal:'মোট মিল',mDays:'যত দিনের হিসাব',mAvg:'দিনে গড়',mList:'মিলের তালিকা',mMeals:'মিল',mHist:'পরিবর্তনের ইতিহাস',mTime:'সময়',mAct:'কাজ',mChange:'পরিবর্তন',mPdf:'PDF এক্সপোর্ট',mNone:'এই মাসে কোনো মিলের হিসাব নেই।',mEmptyHist:'এখনও কোনো ইতিহাস নেই।',mAskT:'মিলের হিসাব বদলাবেন?',mAsk:(d,a,b)=>`${D(d)} তারিখে আগে ${cn(a)}টি মিল ছিল। আপনি কি এটা বদলে ${cn(b)}টি করতে চান?`,mYes:'হ্যাঁ, বদলান',mNo:'না',mDelT:'মিলের হিসাব মুছবেন?',mDelQ:(d,c)=>`${D(d)} তারিখের হিসাব (${cn(c)}টি মিল) মুছে যাবে। চালিয়ে যাবেন?`,mAdd:'যোগ',mEdit:'পরিবর্তন',mDelA:'মুছে ফেলা',mNoChange:'কিছু বদলায়নি।',mSaved:'মিল সেভ হয়েছে।',mDeleted:'মিলের হিসাব মুছে ফেলা হয়েছে।',mPdfTitle:'মিল রিপোর্ট',mLink:'অনলাইন লিংক কপি',mLinkDone:'অনলাইন লিংক কপি হয়েছে।',mRateH:'এই মাসের মিল রেট',mRate:'মিল রেট (প্রতি মিলে BDT)',mRateSave:'রেট সেভ করুন',mRateL:'মিল রেট',mAmount:'আমার মোট টাকা',mRateNeed:'মোট টাকা দেখতে মিল রেট লিখুন।',mRateAskT:'মিল রেট বদলাবেন?',mRateAsk:(m,a,b)=>`${D(m)} মাসের মিল রেট ${fm(a)}। আপনি কি এটা বদলে ${fm(b)} করতে চান?`,mRateSaved:'মিল রেট সেভ হয়েছে।',mRateA:'রেট পরিবর্তন',mRateCalc:(t,r)=>`${cn(t)}টি মিল × ${fm(r)}`});
+Object.assign(T.en,{meal:'Meal Count',mInfo:'Record how many meals you ate on each day. Tap a calendar day to add or edit.',mCal:'Calendar',mHdr:'Add / update meals',mCount:'Meals eaten',mTotal:'Total meals',mDays:'Days counted',mAvg:'Average per day',mList:'Meal list',mMeals:'Meals',mHist:'Edit history',mTime:'Time',mAct:'Action',mChange:'Change',mPdf:'Export PDF',mNone:'No meal entries this month.',mEmptyHist:'No history yet.',mAskT:'Change meal entry?',mAsk:(d,a,b)=>`On ${D(d)} you had ${cn(a)} meal(s). Do you want to change it to ${cn(b)}?`,mYes:'Yes, change',mNo:'No',mDelT:'Delete meal entry?',mDelQ:(d,c)=>`The entry for ${D(d)} (${cn(c)} meals) will be deleted. Continue?`,mAdd:'Added',mEdit:'Edited',mDelA:'Deleted',mNoChange:'Nothing changed.',mSaved:'Meal saved.',mDeleted:'Meal entry deleted.',mPdfTitle:'Meal Report',mLink:'Copy online link',mView:'View online',mLinkDone:'Online link copied.',mRateH:'Meal rate of this month',mRate:'Meal rate (BDT per meal)',mRateSave:'Save rate',mRateL:'Meal rate',mAmount:'My total amount',mRateNeed:'Enter the meal rate to see your total amount.',mRateAskT:'Change meal rate?',mRateAsk:(m,a,b)=>`The meal rate for ${D(m)} is ${fm(a)}. Do you want to change it to ${fm(b)}?`,mRateSaved:'Meal rate saved.',mRateA:'Rate changed',mRateCalc:(t,r)=>`${cn(t)} meals × ${fm(r)}`});
+Object.assign(T.bn,{meal:'মিল হিসাব',mInfo:'কোন দিন কয়টি মিল খেয়েছেন তা লিখে রাখুন। ক্যালেন্ডারের যেকোনো দিনে ট্যাপ করে যোগ বা বদলান।',mCal:'ক্যালেন্ডার',mHdr:'মিল যোগ / পরিবর্তন',mCount:'কয়টি মিল খেলাম',mTotal:'মোট মিল',mDays:'যত দিনের হিসাব',mAvg:'দিনে গড়',mList:'মিলের তালিকা',mMeals:'মিল',mHist:'পরিবর্তনের ইতিহাস',mTime:'সময়',mAct:'কাজ',mChange:'পরিবর্তন',mPdf:'PDF এক্সপোর্ট',mNone:'এই মাসে কোনো মিলের হিসাব নেই।',mEmptyHist:'এখনও কোনো ইতিহাস নেই।',mAskT:'মিলের হিসাব বদলাবেন?',mAsk:(d,a,b)=>`${D(d)} তারিখে আগে ${cn(a)}টি মিল ছিল। আপনি কি এটা বদলে ${cn(b)}টি করতে চান?`,mYes:'হ্যাঁ, বদলান',mNo:'না',mDelT:'মিলের হিসাব মুছবেন?',mDelQ:(d,c)=>`${D(d)} তারিখের হিসাব (${cn(c)}টি মিল) মুছে যাবে। চালিয়ে যাবেন?`,mAdd:'যোগ',mEdit:'পরিবর্তন',mDelA:'মুছে ফেলা',mNoChange:'কিছু বদলায়নি।',mSaved:'মিল সেভ হয়েছে।',mDeleted:'মিলের হিসাব মুছে ফেলা হয়েছে।',mPdfTitle:'মিল রিপোর্ট',mLink:'অনলাইন লিংক কপি',mView:'অনলাইনে দেখুন',mLinkDone:'অনলাইন লিংক কপি হয়েছে।',mRateH:'এই মাসের মিল রেট',mRate:'মিল রেট (প্রতি মিলে BDT)',mRateSave:'রেট সেভ করুন',mRateL:'মিল রেট',mAmount:'আমার মোট টাকা',mRateNeed:'মোট টাকা দেখতে মিল রেট লিখুন।',mRateAskT:'মিল রেট বদলাবেন?',mRateAsk:(m,a,b)=>`${D(m)} মাসের মিল রেট ${fm(a)}। আপনি কি এটা বদলে ${fm(b)} করতে চান?`,mRateSaved:'মিল রেট সেভ হয়েছে।',mRateA:'রেট পরিবর্তন',mRateCalc:(t,r)=>`${cn(t)}টি মিল × ${fm(r)}`});
 var meals=[],mealHist=[],mealRates={};
 const cn=n=>D(String(Math.round((+n||0)*100)/100));
 $('mMonth').value=todayS().slice(0,7);$('mDate').value=todayS();
@@ -1290,10 +1290,10 @@ $('mPdf').onclick=async()=>{
       rect(M,H-84,CW,1,LINE);
       put('© 2026 Daily Ledger · Powered by Farhan Tanzid Shiyam',M,H-46,400,20,MUTE);
       put(tx('pdfPage',i+1,pages.length),W-M,H-46,500,20,MUTE,'right');
-      put(url||SITE,M,H-18,500,18,PRI);
+      if(url){const lb=tx('mView');put(lb,M,H-18,600,20,PRI);cx.font='600 20px '+FF;rect(M,H-12,cx.measureText(lb).width,2,PRI)}else put(SITE,M,H-18,500,18,PRI);
     });
     const jpgs=pages.map(p=>Uint8Array.from(atob(p.toDataURL('image/jpeg',.92).split(',')[1]),ch=>ch.charCodeAt(0)));
-    dlFile(buildPdf(jpgs,Math.round(W*S),Math.round(H*S),url),'Meal_Count_'+m+'.pdf','application/pdf');
+    dlFile(buildPdf(jpgs,Math.round(W*S),Math.round(H*S),url,[36,2,300,22]),'Meal_Count_'+m+'.pdf','application/pdf');
     toast(tx('pdfDone'),'success');
   }catch(e){toast(tx('pdfFail')+' '+(e.message||e),'error')}
   btn.disabled=false;btn.classList.remove('busy');
